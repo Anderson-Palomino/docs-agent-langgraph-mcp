@@ -73,6 +73,9 @@ Environment variables (or `.env`):
 | `OPENAI_API_KEY` | - | Required for ingest and `/ask` |
 | `DATABASE_URL` | `postgresql://docs:docs@127.0.0.1:5434/docs` | Overridden to `db:5432` inside compose |
 | `CHAT_MODEL` | `gpt-4.1-mini` | Answer model |
+| `LLM_PROVIDER` | `cloud` | Who generates (classifier + answer): `cloud` uses `CHAT_MODEL` on OpenAI; `ollama` uses a local model through Ollama's OpenAI-compatible API. Embeddings and the judge always stay on OpenAI (D42) |
+| `OLLAMA_MODEL` / `OLLAMA_BASE_URL` | `qwen2.5:7b` / `http://localhost:11434` | Local model and Ollama server, used only with `LLM_PROVIDER=ollama` |
+| `OLLAMA_TIMEOUT_S` / `OLLAMA_CONTEXT_LENGTH` | `300` / `8192` | Per-call timeout (no retries) and the context Ollama was started with (must match Ollama's own `OLLAMA_CONTEXT_LENGTH`; the evaluation flags a prompt that reaches it) |
 | `EMBEDDING_MODEL` | `text-embedding-3-small` | Embedding model |
 | `FASTAPI_DOCS_REF` | `0.162.0` | FastAPI tag to ingest |
 | `TOP_K` | `5` | Chunks retrieved per question |
@@ -271,6 +274,29 @@ What the metrics mean, and what they do not measure:
 - **Source hit / grounded**: the cited URLs (normalized) match `expected_urls`, and the citations come from what was retrieved. A right URL does not mean the text says what the answer claims.
 - **Faithfulness**: an LLM judge lists each claim of the answer and checks it against the exact context the answering model saw (D38). It measures support in the context, not truth: an answer faithful to a wrong passage scores high. The judge is the same model as the answerer and may share its blind spots. **A manual review agreed with the judge on 56 of 56 claims (9 of 9 cases)** (`eval/results/2026-11-25-judge-review.md`, D38). The review also found the judge is strict with commands but lenient with rewritten code: it flags a shell command missing from the context, yet accepts code examples the model rewrote. So the mean of 0.99 (golden set after: 1 of 20 answers with an unsupported claim) means support in the context, not correct code.
 - Every figure comes from a single run.
+
+### Local model vs. cloud (Modelo local vs. nube)
+
+The model that **generates** (the classifier, which also translates, and the answer node) can be swapped for a local model served by [Ollama](https://ollama.com) with `LLM_PROVIDER=ollama` and `OLLAMA_MODEL` (D42). Embeddings, retrieval, threshold, prompts and the judge stay the same, so the comparison isolates the generator. The default is `cloud`: the live demo is unchanged. Golden set, one run per model, 2026-12-08, all local runs **100% on CPU** (Ryzen 7 8845HS, 13.8 GB RAM; the iGPU is not supported by Ollama's ROCm):
+
+| Metric | gpt-4.1-mini (cloud) | llama3.2:3b (local) | qwen2.5:7b (local) |
+|---|---|---|---|
+| Correct route | 26/30 | 24/30 | 28/30 |
+| Correct route, Spanish / English | 12/15 · 14/15 | 12/15 · 12/15 | 14/15 · 14/15 |
+| False "no sé" | 1 | 2 | 1 |
+| Invented answers (any cause) | 7 | 16 | 8 |
+| · with a claim the judge found unsupported | 2 | 11 | 6 |
+| Errors | 0 | 1 timeout (300 s) | 0 |
+| Latency p50 / p95 per question | 4.8 s / 8.8 s | 20.5 s / 39.1 s | 35.1 s / 71.7 s |
+| API cost per 1,000 questions (no judge) | US$0.90 | ≈US$0.0003 (embeddings only) | ≈US$0.0003 (embeddings only) |
+
+In short: qwen2.5:7b matches the cloud on routes (2 cases apart is within the noise of 30 cases; the cloud itself flipped one case between two runs) but adds more unsupported claims; llama3.2:3b barely translates Spanish and once kept generating until the 300 s timeout; on a CPU-only laptop a local model is 7x slower. Full report, with the method, three concrete cases and when a local model is worth it: [docs/local-vs-cloud.md](docs/local-vs-cloud.md) (in Spanish).
+
+```bash
+# Ollama running with OLLAMA_CONTEXT_LENGTH=8192 and the model pulled
+LLM_PROVIDER=ollama OLLAMA_MODEL=qwen2.5:7b uv run python scripts/evaluate.py --label qwen2.5-7b
+uv run python scripts/compare_providers.py eval/results/<day>-cloud.json eval/results/<day>-qwen2.5-7b.json
+```
 
 ## Limitations
 

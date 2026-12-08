@@ -12,6 +12,12 @@ class Settings(BaseSettings):
     database_url: str = "postgresql://docs:docs@127.0.0.1:5434/docs"
     test_database_url: str = "postgresql://docs:docs@127.0.0.1:5434/docs_test"
     chat_model: str = "gpt-4.1-mini"
+    # Modelo que genera (clasificador + respuesta): la nube por defecto; Ollama solo para comparar (D42).
+    llm_provider: Literal["cloud", "ollama"] = "cloud"
+    ollama_model: str = "qwen2.5:7b"
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_timeout_s: float = 300  # por llamada HTTP, sin reintentos
+    ollama_context_length: int = 8192  # debe coincidir con OLLAMA_CONTEXT_LENGTH del servidor de Ollama
     embedding_model: str = "text-embedding-3-small"
     fastapi_docs_ref: str = "0.162.0"
     top_k: int = 5
@@ -34,6 +40,11 @@ class Settings(BaseSettings):
     price_chat_input_per_mtok: float = 0.40
     price_chat_output_per_mtok: float = 1.60
     price_embedding_per_mtok: float = 0.02
+
+    @property
+    def generation_model(self) -> str:
+        """Modelo de chat del grafo: `chat_model` en la nube, `ollama_model` con Ollama."""
+        return self.ollama_model if self.llm_provider == "ollama" else self.chat_model
 
 
 @lru_cache

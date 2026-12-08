@@ -1,9 +1,14 @@
 """Clasificador de dominio: ¿la pregunta es sobre FastAPI?, ¿en qué idioma está? (D31) y, si está en
 español, su traducción al inglés para la búsqueda (D40)."""
 
+import logging
 from typing import Literal
 
 from pydantic import BaseModel
+
+from docs_agent.llm import parse_or_raise
+
+logger = logging.getLogger(__name__)
 
 CLASSIFIER_PROMPT = (
     "You classify questions for an assistant that only answers from the FastAPI documentation.\n"
@@ -44,7 +49,10 @@ class Classification(BaseModel):
 
 def classify_question(client, question: str, model: str) -> tuple[Classification, int, int]:
     """Devuelve `(clasificación, prompt_tokens, completion_tokens)`."""
-    resp = client.chat.completions.parse(
+    resp = parse_or_raise(
+        client,
+        "classify",
+        logger,
         model=model,
         messages=[
             {"role": "system", "content": CLASSIFIER_PROMPT},

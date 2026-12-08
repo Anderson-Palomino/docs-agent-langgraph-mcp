@@ -352,9 +352,9 @@ def test_main_happy_path_escribe_salidas(ev, seeded_corpus, tmp_path, monkeypatc
     monkeypatch.setattr(api, "make_openai", lambda wrapper=None: PerQuestionOpenAI())
     monkeypatch.setattr(ev, "RESULTS_DIR", tmp_path / "results")
 
-    async def fake_run(cases, settings, conn, client, judge, max_tokens, console, results):
+    async def fake_run(cases, settings, conn, client, judge, max_tokens, console, results, **kw):
         return await ev.run_cases(
-            cases, settings, conn, client, QuestionTools(), judge, max_tokens, console, results=results
+            cases, settings, conn, client, QuestionTools(), judge, max_tokens, console, results=results, **kw
         )
 
     monkeypatch.setattr(ev, "_run", fake_run)
@@ -386,9 +386,9 @@ def test_main_crash_escribe_parciales(ev, seeded_corpus, tmp_path, monkeypatch, 
     monkeypatch.setattr(api, "make_openai", lambda wrapper=None: PerQuestionOpenAI())
     monkeypatch.setattr(ev, "RESULTS_DIR", tmp_path / "results")
 
-    async def fake_run(cases, settings, conn, client, judge, max_tokens, console, results):
+    async def fake_run(cases, settings, conn, client, judge, max_tokens, console, results, **kw):
         tools = QuestionTools(raises={Q_OUT: RuntimeError("secreto-no-imprimir")})
-        return await ev.run_cases(cases, settings, conn, client, tools, judge, max_tokens, console, results=results)
+        return await ev.run_cases(cases, settings, conn, client, tools, judge, max_tokens, console, results=results, **kw)
 
     monkeypatch.setattr(ev, "_run", fake_run)
     assert ev.main(["--golden", str(small), "--only", "g01,g02,g03"]) == 1
@@ -400,3 +400,238 @@ def test_main_crash_escribe_parciales(ev, seeded_corpus, tmp_path, monkeypatch, 
     out = capsys.readouterr().out
     assert "RuntimeError" in out and "secreto-no-imprimir" not in out
     assert "costo del juez" not in out  # mismo modelo: sin aviso
+
+
+# --- proveedor del modelo que genera (D42) ---
+
+
+def _cases(*ids):
+    return [c for c in golden_cases() if c.id in ids]
+
+
+def _run_cases(ev, db_conn, cases, *, client, tools, s=None, judge=False, judge_client=None, question_timeout_s=0):
+    import asyncio
+
+    return asyncio.run(
+        ev.run_cases(
+            cases, s or settings(), db_conn, client, tools, judge=judge, max_tokens=400_000,
+            console=Console(file=io.StringIO()), judge_client=judge_client, question_timeout_s=question_timeout_s,
+        )
+    )
+
+
+class StructuredFailOnce(PerQuestionOpenAI):
+    """El clasificador devuelve un JSON roto en la primera pregunta y funciona en las siguientes."""
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.failed = False
+
+    def _parse_chat(self, model, messages, response_format, temperature=None):
+        from docs_agent.agent.classify import Classification
+        from tests.fakes import invalid_json_error
+
+        if response_format is Classification and not self.failed:
+            self.failed = True
+            raise invalid_json_error()
+        return super()._parse_chat(model, messages, response_format, temperature)
+
+
+def test_structured_error_marks_case_and_continues(ev, db_conn):
+    results, aborted = _run_cases(
+        ev, db_conn, _cases("g01", "g02"), client=StructuredFailOnce(), tools=QuestionTools()
+    )
+    assert aborted is None
+    assert (results[0]["error"], results[0]["error_detail"]) == ("StructuredOutputError", "classify:ValidationError")
+    assert results[1]["error"] is None and results[1]["route"] == "no_se"
+
+
+def test_judge_uses_judge_client(ev, db_conn):
+    from docs_agent.evaluation.judge import _JudgeOutput
+
+    class Recording(PerQuestionOpenAI):
+        def _parse_chat(self, model, messages, response_format, temperature=None):
+            self.formats = [*getattr(self, "formats", []), response_format]
+            return super()._parse_chat(model, messages, response_format, temperature)
+
+    gen, judge = Recording(), Recording()
+    results, _ = _run_cases(
+        ev, db_conn, _cases("g01"), client=gen, tools=QuestionTools(), judge=True, judge_client=judge
+    )
+    assert results[0]["judge"] is not None
+    assert _JudgeOutput not in gen.formats
+    assert judge.formats == [_JudgeOutput]
+
+
+class SlowTools(QuestionTools):
+    """`search_docs` de la primera pregunta tarda `delay` s; registra el orden de inicio y fin de cada búsqueda."""
+
+    def __init__(self, slow_query: str, delay: float):
+        super().__init__()
+        self.slow_query, self.delay, self.events = slow_query, delay, []
+
+    async def call(self, tool, args):
+        import asyncio
+
+        if tool == "search_docs":
+            self.events.append(("start", args["query"]))
+            if args["query"] == self.slow_query:
+                await asyncio.sleep(self.delay)
+            self.events.append(("end", args["query"]))
+        return await super().call(tool, args)
+
+
+def test_question_timeout_marks_case(ev, db_conn):
+    tools = SlowTools(Q_ANSWER, delay=0.4)
+    results, aborted = _run_cases(
+        ev, db_conn, _cases("g01"), client=PerQuestionOpenAI(), tools=tools, question_timeout_s=0.05
+    )
+    assert aborted is None
+    assert results[0]["error"] == "QuestionTimeout"
+    assert 40 <= results[0]["latency_ms"] < 350  # el tiempo real hasta el corte, no la espera posterior
+
+
+def test_question_timeout_waits_for_orphan_outside_timer(ev, db_conn):
+    tools = SlowTools(Q_ANSWER, delay=0.4)
+    results, _ = _run_cases(
+        ev, db_conn, _cases("g01", "g03"), client=PerQuestionOpenAI(), tools=tools, question_timeout_s=0.05
+    )
+    order = [e for e in tools.events if e[0] in ("start", "end")]
+    assert order.index(("end", Q_ANSWER)) < order.index(("start", Q_THRESHOLD))
+    assert results[1]["error"] is None and results[1]["latency_ms"] < 300
+
+
+def test_ollama_chat_cost_is_zero(ev, db_conn):
+    s = Settings(_env_file=None, top_k=5, no_answer_distance_threshold=0.52, chat_model="m", llm_provider="ollama")
+    results, _ = _run_cases(
+        ev, db_conn, _cases("g01"), client=PerQuestionOpenAI(), tools=QuestionTools(), s=s, judge=True,
+        judge_client=PerQuestionOpenAI(),
+    )
+    row = results[0]
+    assert row["cost_usd"] == pytest.approx(row["usage"]["embedding_tokens"] * s.price_embedding_per_mtok / 1_000_000)
+    assert row["judge_cost_usd"] > 0
+
+
+def test_context_truncated_marks_case(ev, db_conn):
+    s = Settings(
+        _env_file=None, top_k=5, no_answer_distance_threshold=0.52, chat_model="m", llm_provider="ollama",
+        ollama_context_length=130,  # FakeOpenAI: 100 tokens de prompt ≥ 130 − 32
+    )
+    results, _ = _run_cases(ev, db_conn, _cases("g01"), client=PerQuestionOpenAI(), tools=QuestionTools(), s=s)
+    assert results[0]["error"] == "ContextTruncated"
+    assert results[0]["error_detail"] == "classify:100"
+
+
+def test_run_info_records_provider(ev):
+    s = Settings(_env_file=None, llm_provider="ollama", ollama_model="llama3.2:3b")
+    info = ev.build_run_info(s, date(2026, 12, 8), GOLDEN, None, 400_000, True, None, [], question_timeout_s=300)
+    assert (info["llm_provider"], info["generation_model"], info["question_timeout_s"]) == ("ollama", "llama3.2:3b", 300)
+    assert info["platform"]
+
+
+def test_report_shows_generation_model():
+    from docs_agent.evaluation.report import _model_label
+
+    assert _model_label({"chat_model": "gpt-4.1-mini", "llm_provider": "ollama", "generation_model": "llama3.2:3b"}) == (
+        "`llama3.2:3b` (ollama)"
+    )
+    assert _model_label({"chat_model": "gpt-4.1-mini"}) == "`gpt-4.1-mini`"  # corridas anteriores a D42
+
+
+def test_main_label_names_output(ev, seeded_corpus, tmp_path, monkeypatch):
+    from docs_agent import api, config
+
+    small = tmp_path / "small.json"
+    small.write_text(json.dumps([c.model_dump() for c in golden_cases()]), encoding="utf-8")
+    test_settings = Settings(_env_file=None, openai_api_key="sk-test", fastapi_docs_ref="test-ref", top_k=5,
+                             no_answer_distance_threshold=0.52, chat_model="gpt-4.1-mini")
+    monkeypatch.setattr(config, "get_settings", lambda: test_settings)
+    monkeypatch.setattr(api, "make_openai", lambda wrapper=None: PerQuestionOpenAI())
+    monkeypatch.setattr(ev, "RESULTS_DIR", tmp_path / "results")
+
+    async def fake_run(cases, settings, conn, client, judge, max_tokens, console, results, **kw):
+        assert kw["question_timeout_s"] == 300 and kw["judge_client"] is not None
+        return await ev.run_cases(cases, settings, conn, client, QuestionTools(), judge, max_tokens, console,
+                                  results=results, **kw)
+
+    monkeypatch.setattr(ev, "_run", fake_run)
+    assert ev.main(["--golden", str(small), "--only", "g01", "--label", "cloud", "--no-judge"]) == 0
+    names = sorted(p.name for p in (tmp_path / "results").iterdir())
+    assert [n for n in names if n.endswith(".json")][0].endswith("-cloud.json")
+
+
+# --- arreglos de la revisión final (D42) ---
+
+
+@pytest.mark.parametrize("bad", ["qwen2.5:7b", "a/b", r"a", ""])
+def test_label_rejects_unsafe_names(ev, bad, capsys):
+    with pytest.raises(SystemExit):
+        ev.main(["--only", "g01", "--label", bad])
+    assert "--label" in capsys.readouterr().err
+
+
+def test_label_accepts_model_style_names(ev):
+    assert ev._safe_label("qwen2.5-7b") == "qwen2.5-7b"
+    assert ev._safe_label("llama3.2-3b") == "llama3.2-3b"
+
+
+def test_timeout_stops_graph_before_next_llm_call(ev, db_conn):
+    from docs_agent.agent.classify import Classification
+
+    class Recording(PerQuestionOpenAI):
+        def _parse_chat(self, model, messages, response_format, temperature=None):
+            self.formats = [*getattr(self, "formats", []), response_format]
+            return super()._parse_chat(model, messages, response_format, temperature)
+
+    gen = Recording()
+    results, _ = _run_cases(
+        ev, db_conn, _cases("g01"), client=gen, tools=SlowTools(Q_ANSWER, delay=0.3), question_timeout_s=0.05
+    )
+    assert results[0]["error"] == "QuestionTimeout"
+    assert gen.formats == [Classification]  # tras el corte, el nodo de respuesta ya no llama al modelo
+
+
+def test_ollama_requires_judge_client(ev, db_conn):
+    s = Settings(_env_file=None, top_k=5, no_answer_distance_threshold=0.52, chat_model="m", llm_provider="ollama")
+    with pytest.raises(ValueError, match="judge_client"):
+        _run_cases(ev, db_conn, _cases("g01"), client=PerQuestionOpenAI(), tools=QuestionTools(), s=s, judge=True)
+
+
+def test_checkpoint_appends_each_case_as_it_finishes(ev, db_conn, tmp_path):
+    import asyncio
+
+    ck = tmp_path / "run.partial.jsonl"
+    tools = QuestionTools(raises={Q_THRESHOLD: RuntimeError("boom")})
+    with pytest.raises(RuntimeError):
+        asyncio.run(ev.run_cases(golden_cases(), settings(), db_conn, PerQuestionOpenAI(), tools, judge=False,
+                                 max_tokens=400_000, console=Console(file=io.StringIO()), checkpoint=ck))
+    lines = [json.loads(x) for x in ck.read_text(encoding="utf-8").splitlines()]
+    assert [r["id"] for r in lines] == ["g01", "g02", "g03"]  # también el caso que reventó, con su error
+    assert lines[2]["error"] == "RuntimeError"
+
+
+def test_main_writes_partial_checkpoint(ev, seeded_corpus, tmp_path, monkeypatch):
+    from docs_agent import api, config
+
+    small = tmp_path / "small.json"
+    small.write_text(json.dumps([c.model_dump() for c in golden_cases()]), encoding="utf-8")
+    test_settings = Settings(_env_file=None, openai_api_key="sk-test", fastapi_docs_ref="test-ref", top_k=5,
+                             no_answer_distance_threshold=0.52, chat_model="gpt-4.1-mini")
+    monkeypatch.setattr(config, "get_settings", lambda: test_settings)
+    monkeypatch.setattr(api, "make_openai", lambda wrapper=None: PerQuestionOpenAI())
+    monkeypatch.setattr(ev, "RESULTS_DIR", tmp_path / "results")
+
+    seen = {}
+
+    async def fake_run(cases, settings, conn, client, judge, max_tokens, console, results, **kw):
+        out = await ev.run_cases(cases, settings, conn, client, QuestionTools(), judge, max_tokens, console,
+                                 results=results, **kw)
+        ck = kw["checkpoint"]
+        seen["name"] = ck.name
+        seen["ids"] = [json.loads(x)["id"] for x in ck.read_text(encoding="utf-8").splitlines()]
+        return out
+
+    monkeypatch.setattr(ev, "_run", fake_run)
+    assert ev.main(["--golden", str(small), "--only", "g01,g02", "--label", "cloud", "--no-judge"]) == 0
+    assert seen["name"].endswith("-cloud.partial.jsonl") and seen["ids"] == ["g01", "g02"]
+    assert not list((tmp_path / "results").glob("*.partial.jsonl"))  # con el JSON final escrito, se borra

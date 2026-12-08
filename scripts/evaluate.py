@@ -15,7 +15,10 @@ del servidor/modelo/base; 2 presupuesto (`--max-tokens` o el diario `eval`).
 
 import argparse
 import asyncio
+import contextlib
 import json
+import platform
+import re
 import sys
 import time
 from datetime import date, datetime
@@ -32,12 +35,26 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_GOLDEN = ROOT / "eval" / "golden_set.json"
 RESULTS_DIR = ROOT / "eval" / "results"
 DEFAULT_MAX_TOKENS = 400_000
+DEFAULT_QUESTION_TIMEOUT_S = 300  # D42: en CPU un tope corto mediría el hardware, no la calidad
+CONTEXT_MARGIN = 32  # prompt a menos de esto del contexto de Ollama → posible recorte silencioso
 LIMA = ZoneInfo("America/Lima")  # el día del archivo es el de quien corre la evaluación (spec 5.2)
 EXIT_FAILED = 1
 EXIT_BUDGET = 2
 ABORT_MAX_TOKENS = "max_tokens"
 ABORT_BUDGET = "budget"
 ABORT_CRASH = "crash"  # `crash:<Tipo>`: error inesperado a mitad de corrida, con resultados parciales
+
+
+def _safe_label(value: str) -> str:
+    """Sufijo del archivo: solo letras, dígitos, `.`, `_` y `-`. En Windows un `:` (p. ej. `qwen2.5:7b`) crea un
+    flujo alternativo NTFS y el JSON quedaría oculto al final de una corrida larga: se rechaza antes de gastar."""
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", value):
+        raise argparse.ArgumentTypeError(f"--label inválido {value!r}: usa solo letras, dígitos, '.', '_' y '-'")
+    return value
+
+
+class QuestionTimeout(Exception):
+    """La pregunta superó `--question-timeout` (D42): cuenta como fallo del caso."""
 
 
 class _BudgetAbort(Exception):
@@ -80,6 +97,7 @@ def _new_row(case) -> dict:
         "judge_cost_usd": 0.0,
         "judge_error": None,
         "error": None,
+        "error_detail": None,  # p. ej. "classify:ValidationError" o "answer:8170" (D42)
     }
 
 
@@ -124,8 +142,30 @@ def _settle_cost(row: dict, deps, settings) -> None:
     row["cost_usd"] = cost_usd(usage, settings)
 
 
+def _truncated_node(usage: dict | None, settings) -> str | None:
+    """Con Ollama, el nodo cuyo prompt llegó al contexto (`<nodo>:<tokens>`); Ollama lo habría recortado sin avisar."""
+    if settings.llm_provider != "ollama" or not usage:
+        return None
+    limit = settings.ollama_context_length - CONTEXT_MARGIN
+    for node, key in (("classify", "classifier_prompt_tokens"), ("answer", "prompt_tokens")):
+        if usage.get(key, 0) >= limit:
+            return f"{node}:{usage[key]}"
+    return None
+
+
 async def run_cases(
-    cases, settings, conn, client, tools, judge: bool, max_tokens: int, console, results: list[dict] | None = None
+    cases,
+    settings,
+    conn,
+    client,
+    tools,
+    judge: bool,
+    max_tokens: int,
+    console,
+    results: list[dict] | None = None,
+    judge_client=None,
+    question_timeout_s: float = 0,
+    checkpoint: Path | None = None,
 ) -> tuple[list[dict], str | None]:
     """Corre los casos en orden; devuelve `(resultados, aborted)` con `aborted` = None | "max_tokens" | "budget".
 
@@ -141,9 +181,19 @@ async def run_cases(
     from docs_agent.agent.runner import invoke_config, invoke_recording, make_deps, record_spent
     from docs_agent.budget import KIND_EVAL, BudgetExceeded, check_budget, daily_limit, record_usage
     from docs_agent.evaluation.judge import JudgeError, judge_answer, judge_context
+    from docs_agent.llm import StructuredOutputError
     from docs_agent.pricing import cost_usd
 
     results = results if results is not None else []
+    if judge and judge_client is None and settings.llm_provider == "ollama":
+        raise ValueError("con LLM_PROVIDER=ollama el juez necesita su propio judge_client de la nube (D42)")
+    judge_client = judge_client or client  # el juez es siempre la nube (D42); en la nube puede ser el mismo
+    # Con Ollama el chat del grafo no cuesta API: solo los embeddings. El juez se cobra con las tarifas de la nube.
+    graph_cost_settings = (
+        settings.model_copy(update={"price_chat_input_per_mtok": 0.0, "price_chat_output_per_mtok": 0.0})
+        if settings.llm_provider == "ollama"
+        else settings
+    )
     spent = 0  # tokens de la corrida: grafo + búsquedas extra + juez
     for i, case in enumerate(cases, 1):
         if spent >= max_tokens:
@@ -153,6 +203,18 @@ async def run_cases(
         row = _new_row(case)
         results.append(row)
         deps = make_deps(conn, client, tools, settings, kind=KIND_EVAL)
+        deadline: dict[str, float] = {}
+        if question_timeout_s:
+            # Cada nodo llama `check_budget` antes de su llamada al modelo: pasado el tope, el grafo huérfano se
+            # detiene ahí en vez de seguir generando una respuesta que se descarta.
+            budget_check = deps.check_budget
+
+            def check_with_deadline(budget_check=budget_check, deadline=deadline):
+                if "at" in deadline and time.perf_counter() > deadline["at"]:
+                    raise QuestionTimeout("deadline")
+                budget_check()
+
+            deps.check_budget = check_with_deadline
         graph = build_graph(deps)  # compilar fuera del cronómetro: la latencia es solo el `ainvoke`
         timing: dict[str, float] = {}
 
@@ -161,14 +223,24 @@ async def run_cases(
             # El juez es el mismo modelo que responde (D38): se cobra con las tarifas de chat (`main` avisa si no).
             row["judge_cost_usd"] = cost_usd({"prompt_tokens": pt, "completion_tokens": ct}, settings)
 
-        async def invoke(q=case.question, cid=case.id, graph=graph):
+        async def invoke(q=case.question, cid=case.id, graph=graph, deadline=deadline):
             start = time.perf_counter()
+            if question_timeout_s:
+                deadline["at"] = start + question_timeout_s
+            task = asyncio.ensure_future(
+                graph.ainvoke({"question": q}, config=invoke_config(q, source="evaluate", case_id=cid))
+            )
             try:
-                return await graph.ainvoke(
-                    {"question": q}, config=invoke_config(q, source="evaluate", case_id=cid)
-                )
+                done, _ = await asyncio.wait({task}, timeout=question_timeout_s or None)
             finally:
                 timing["ms"] = (time.perf_counter() - start) * 1000
+            if not done:
+                # Fuera del cronómetro: esperar a que termine lo que sigue corriendo (Ollama atiende de a una), para
+                # que la pregunta siguiente no herede la demora. El timeout por llamada del cliente lo acota.
+                with contextlib.suppress(Exception):
+                    await task
+                raise QuestionTimeout(f"{question_timeout_s:g}s")
+            return task.result()
 
         aborted = None
         try:
@@ -179,6 +251,9 @@ async def run_cases(
             )
             row["latency_ms"] = timing["ms"]
             _fill_from_state(row, state, judge_context)
+            truncated = _truncated_node(row["usage"], settings)
+            if truncated:
+                row["error"], row["error_detail"] = "ContextTruncated", truncated
             if state["reason"] == "out_of_domain":
                 # No buscó: búsqueda aparte solo para `best_distance` y URLs; no cambia la ruta registrada.
                 extra = await tools.call("search_docs", {"query": state.get("search_query") or case.question, "k": settings.top_k})
@@ -195,7 +270,7 @@ async def run_cases(
                     raise _BudgetAbort() from exc
                 try:
                     judgment, pt, ct = await asyncio.to_thread(
-                        judge_answer, client, case.question, row["judge_context"], row["answer"]
+                        judge_answer, judge_client, case.question, row["judge_context"], row["answer"]
                     )
                 except JudgeError as exc:  # rechazo: los tokens igual se gastaron
                     row["judge_error"] = type(exc).__name__
@@ -210,6 +285,10 @@ async def run_cases(
                     charge_judge(pt, ct)
         except _BudgetAbort:
             aborted = ABORT_BUDGET
+        except StructuredOutputError as exc:  # JSON mal formado del modelo: fallo del caso, con nodo y tipo
+            row["error"], row["error_detail"] = type(exc).__name__, str(exc)
+        except QuestionTimeout as exc:
+            row["error"], row["error_detail"] = type(exc).__name__, str(exc)
         except BudgetExceeded as exc:
             row["error"] = type(exc).__name__
             aborted = ABORT_BUDGET
@@ -225,8 +304,11 @@ async def run_cases(
         finally:
             if row["latency_ms"] is None and "ms" in timing:  # el grafo falló: igual se cronometró
                 row["latency_ms"] = timing["ms"]
-            _settle_cost(row, deps, settings)
+            _settle_cost(row, deps, graph_cost_settings)
             spent += row["tokens"] + row["judge_tokens"]
+            if checkpoint is not None:  # cada caso en disco apenas termina: un corte duro no pierde lo ya corrido
+                with open(checkpoint, "a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(row, ensure_ascii=False) + "\n")
         if row["error"]:
             console.print(Text(f"  {case.id}: error {row['error']}", style="yellow"))
         elif row["judge_error"]:
@@ -268,13 +350,20 @@ def _display_path(path: Path) -> str:
         return str(path)
 
 
-def build_run_info(settings, day: date, golden_path: Path, only, max_tokens: int, judge: bool, aborted, results) -> dict:
+def build_run_info(
+    settings, day: date, golden_path: Path, only, max_tokens: int, judge: bool, aborted, results,
+    question_timeout_s: float = 0,
+) -> dict:
     """Config de la corrida y gasto de **todos** los casos, incluidos los que terminaron en error."""
     from docs_agent.evaluation.judge import JUDGE_MODEL
 
     return {
         "date": day.isoformat(),
         "chat_model": settings.chat_model,
+        "llm_provider": settings.llm_provider,
+        "generation_model": settings.generation_model,
+        "question_timeout_s": question_timeout_s,
+        "platform": f"{platform.platform()} · {platform.processor()}",
         "judge_model": JUDGE_MODEL,
         "judge": judge,
         "threshold": settings.no_answer_distance_threshold,
@@ -338,7 +427,10 @@ def exit_code(results: list[dict], aborted: str | None, judge: bool) -> int:
 # --- ejecución real (OpenAI + servidor MCP por stdio) ---
 
 
-async def _run(cases, settings, conn, client, judge: bool, max_tokens: int, console: Console, results: list[dict]):
+async def _run(
+    cases, settings, conn, client, judge: bool, max_tokens: int, console: Console, results: list[dict],
+    judge_client=None, question_timeout_s: float = 0, checkpoint: Path | None = None,
+):
     """Todo en una sola tarea: la sesión MCP se abre y se cierra en la misma (ver `mcp_client`)."""
     from docs_agent.agent.mcp_client import DocsMCPClient, stdio_connect
     from docs_agent.budget import KIND_EVAL
@@ -348,7 +440,15 @@ async def _run(cases, settings, conn, client, judge: bool, max_tokens: int, cons
         # Arranque del servidor fuera del cronómetro (~4 s en Windows); `list_sources` no gasta tokens.
         console.print("[dim]arrancando servidor MCP ...[/]")
         await tools.call("list_sources", {})
-        return await run_cases(cases, settings, conn, client, tools, judge, max_tokens, console, results=results)
+        if settings.llm_provider == "ollama":
+            from docs_agent.llm import warm_up
+
+            console.print(f"[dim]calentando {settings.generation_model} en Ollama ...[/]")
+            await asyncio.to_thread(warm_up, client, settings.generation_model)
+        return await run_cases(
+            cases, settings, conn, client, tools, judge, max_tokens, console, results=results,
+            judge_client=judge_client, question_timeout_s=question_timeout_s, checkpoint=checkpoint,
+        )
     finally:
         await tools.aclose()
 
@@ -360,6 +460,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--only", help="ids separados por coma (p. ej. g01,g05)")
     parser.add_argument("--holdout", action="store_true", help="set de holdout: sin chequeo de distribución y salidas con label")
     parser.add_argument("--no-judge", action="store_true", help="no correr el LLM juez")
+    parser.add_argument("--label", type=_safe_label, help="sufijo del archivo de resultados (p. ej. cloud, llama3.2-3b)")
+    parser.add_argument(
+        "--question-timeout", type=float, default=DEFAULT_QUESTION_TIMEOUT_S,
+        help="tope por pregunta en segundos (0 = sin tope); si vence, el caso cuenta como fallo",
+    )
     args = parser.parse_args(argv)
 
     # La consola de Windows (o una tubería en cp1252) no siempre es UTF-8.
@@ -377,7 +482,7 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_FAILED
 
     from docs_agent.agent.mcp_client import DocsServerUnavailable, DocsToolError
-    from docs_agent.api import make_openai
+    from docs_agent.api import make_chat_client, make_openai
     from docs_agent.budget import KIND_EVAL, BudgetExceeded, check_budget, daily_limit
     from docs_agent.config import get_settings
     from docs_agent.db import connect
@@ -401,6 +506,12 @@ def main(argv: list[str] | None = None) -> int:
             style="yellow",
         ))
 
+    from docs_agent.evaluation.report import results_path
+
+    label = "-".join(p for p in ("holdout" if args.holdout else None, args.label) if p) or None
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    checkpoint = results_path(RESULTS_DIR, datetime.now(LIMA).date(), suffix=".partial.jsonl", label=label)
+    console.print(Text(f"parciales en {_display_path(checkpoint)}", style="dim"))
     results: list[dict] = []  # `run_cases` agrega aquí: si algo inesperado corta la corrida, quedan los parciales
     aborted = None
     crash: BaseException | None = None
@@ -416,7 +527,11 @@ def main(argv: list[str] | None = None) -> int:
                 return EXIT_FAILED
             try:
                 _, aborted = asyncio.run(
-                    _run(cases, settings, conn, make_openai(wrapper), judge, args.max_tokens, console, results)
+                    _run(
+                        cases, settings, conn, make_chat_client(settings, wrapper), judge, args.max_tokens, console,
+                        results, judge_client=make_openai(wrapper), question_timeout_s=args.question_timeout,
+                        checkpoint=checkpoint,
+                    )
                 )
             except (DocsServerUnavailable, DocsToolError) as exc:  # en el `list_sources` de arranque
                 console.print(Text(f"No se pudo arrancar el servidor MCP ({type(exc).__name__}).", style="red"))
@@ -438,8 +553,12 @@ def main(argv: list[str] | None = None) -> int:
         aborted = f"{ABORT_CRASH}:{type(crash).__name__}"
 
     day = datetime.now(LIMA).date()
-    run = build_run_info(settings, day, args.golden, args.only, args.max_tokens, judge, aborted, results)
-    paths = write_outputs(RESULTS_DIR, day, run, results, cases, label="holdout" if args.holdout else None)
+    run = build_run_info(
+        settings, day, args.golden, args.only, args.max_tokens, judge, aborted, results,
+        question_timeout_s=args.question_timeout,
+    )
+    paths = write_outputs(RESULTS_DIR, day, run, results, cases, label=label)
+    checkpoint.unlink(missing_ok=True)  # el JSON final ya trae todos los casos; el parcial solo sirve ante un corte duro
 
     console.print()
     console.print(summary_table(run, results))

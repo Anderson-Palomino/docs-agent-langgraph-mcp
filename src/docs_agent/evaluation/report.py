@@ -113,13 +113,20 @@ def sweep_table(sweep: list[dict], current: float) -> list[str]:
     return lines
 
 
+def _model_label(run: dict) -> str:
+    """Modelo que generó: con Ollama, `generation_model (ollama)`; las corridas viejas solo traen `chat_model`."""
+    if run.get("llm_provider") == "ollama":
+        return f"`{run['generation_model']}` (ollama)"
+    return f"`{run['chat_model']}`"
+
+
 def render_markdown(run: dict, metrics: dict, sweep: list[dict]) -> str:
     """Tabla de métricas (lista para el README) y tabla de umbrales simulados offline (D36)."""
     judge = run["judge_model"] if run.get("judge", True) else "sin juez (--no-judge)"
     lines = [
         f"# Evaluación del {run['date']}",
         "",
-        f"Modelo `{run['chat_model']}` · juez `{judge}` · umbral {run['threshold']:.2f} · k={run['top_k']} · "
+        f"Modelo {_model_label(run)} · juez `{judge}` · umbral {run['threshold']:.2f} · k={run['top_k']} · "
         f"docs FastAPI {run['docs_ref']} · golden `{run['golden']}`",
     ]
     if run.get("only"):

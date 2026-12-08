@@ -1,10 +1,14 @@
 """Respuesta con salida estructurada y citas validadas contra los fragmentos recuperados."""
 
+import logging
 from dataclasses import dataclass
 
 from pydantic import BaseModel
 
+from docs_agent.llm import parse_or_raise
 from docs_agent.rag.retrieve import RetrievedChunk
+
+logger = logging.getLogger(__name__)
 
 SYSTEM_PROMPT = (
     "You answer questions about the FastAPI documentation.\n"
@@ -72,7 +76,10 @@ def answer_question(
     client, question: str, chunks: list[RetrievedChunk], model: str, section_text: str | None = None
 ) -> AnswerResult:
     """Responde con `chunks` como contexto; las citas se validan siempre contra las URLs de `chunks`."""
-    resp = client.chat.completions.parse(
+    resp = parse_or_raise(
+        client,
+        "answer",
+        logger,
         model=model,
         messages=build_messages(question, chunks, section_text),
         response_format=LLMAnswer,

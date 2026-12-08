@@ -1,0 +1,2621 @@
+{
+  "run": {
+    "date": "2026-12-08",
+    "chat_model": "gpt-4.1-mini",
+    "llm_provider": "ollama",
+    "generation_model": "qwen2.5:7b",
+    "question_timeout_s": 300,
+    "platform": "Windows-11-10.0.26300-SP0 · AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "judge_model": "gpt-4.1-mini",
+    "judge": true,
+    "threshold": 0.52,
+    "top_k": 5,
+    "docs_ref": "0.162.0",
+    "golden": "eval/golden_set.json",
+    "only": null,
+    "max_tokens": 400000,
+    "aborted": null,
+    "n_cases_run": 30,
+    "tokens_total": 73756,
+    "cost_total_usd_all": 0.01765868
+  },
+  "cases": [
+    {
+      "id": "g01",
+      "question": "¿Cómo protejo un endpoint con OAuth2 en FastAPI y obtengo el usuario actual? Muéstrame la sección exacta.",
+      "lang": "es",
+      "category": "in_intermediate",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/tutorial/security/get-current-user/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "Pregunta sobre seguridad con OAuth2 en FastAPI.",
+      "language": "es",
+      "search_query": "How do I protect an endpoint with OAuth2 in FastAPI and get the current user? Show me the exact section.",
+      "translated": true,
+      "best_distance": 0.38,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/security/first-steps/",
+        "https://fastapi.tiangolo.com/reference/security/#oauth2-authentication",
+        "https://fastapi.tiangolo.com/tutorial/security/get-current-user/",
+        "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/#recap",
+        "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/tutorial/security/get-current-user/",
+        "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/#recap"
+      ],
+      "grounded": true,
+      "answer": "Para proteger un endpoint con OAuth2 en FastAPI y obtener el usuario actual, puedes seguir los pasos descritos en la sección 'Get Current User' y 'OAuth2 with Password (and hashing), Bearer with JWT tokens > Recap'. Primero, define un esquema de OAuth2PasswordBearer y luego usa `Depends` para obtener el usuario actual en tu función de ruta de operación. Aquí tienes un ejemplo basado en la sección 'Get Current User':",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 464,
+        "classifier_completion_tokens": 64,
+        "embedding_tokens": 24,
+        "prompt_tokens": 1140,
+        "completion_tokens": 154
+      },
+      "tokens": 1846,
+      "cost_usd": 4.8e-07,
+      "latency_ms": 102368.34919988178,
+      "judge_context": "[1] Security - First Steps\nURL: https://fastapi.tiangolo.com/tutorial/security/first-steps/\n# Security - First Steps\n\nLet's imagine that you have your **backend** API in some domain.\n\nAnd you have a **frontend** in another domain or in a different path of the same domain (or in a mobile application).\n\nAnd you want to have a way for the frontend to authenticate with the backend, using a **username** and **password**.\n\nWe can use **OAuth2** to build that with **FastAPI**.\n\nBut let's save you the time of reading the full long specification just to find those little pieces of information you need.\n\nLet's use the tools provided by **FastAPI** to handle security.\n\n[2] Security Tools > OAuth2 Authentication\nURL: https://fastapi.tiangolo.com/reference/security/#oauth2-authentication\n## OAuth2 Authentication\n\n::: fastapi.security.OAuth2\n\n::: fastapi.security.OAuth2AuthorizationCodeBearer\n\n::: fastapi.security.OAuth2PasswordBearer\n\n[3] Get Current User\nURL: https://fastapi.tiangolo.com/tutorial/security/get-current-user/\n# Get Current User { #get-current-user }\n\nIn the previous chapter the security system (which is based on the dependency injection system) was giving the *path operation function* a `token` as a `str`:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\nfrom fastapi.security import OAuth2PasswordBearer\n\napp = FastAPI()\n\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"token\")\n\n\n@app.get(\"/items/\")\nasync def read_items(token: Annotated[str, Depends(oauth2_scheme)]):  # highlight\n    return {\"token\": token}\n```\n\nBut that is still not that useful.\n\nLet's make it give us the current user.\n\n[4] OAuth2 with Password (and hashing), Bearer with JWT tokens > Recap\nURL: https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/#recap\n## Recap { #recap }\n\nWith what you have seen up to now, you can set up a secure **FastAPI** application using standards like OAuth2 and JWT.\n\nIn almost any framework handling the security becomes a rather complex subject quite quickly.\n\nMany packages that simplify it a lot have to make many compromises with the data model, database, and available features. And some of these packages that simplify things too much actually have security flaws underneath.\n\n---\n\n**FastAPI** doesn't make any compromise with any database, data model or tool.\n\nIt gives you all the flexibility to choose the ones that fit your project the best.\n\nAnd you can use directly many well maintained and widely used packages like `pwdlib` and `PyJWT`, because **FastAPI** doesn't require any complex mechanisms to integrate external packages.\n\nBut it provides you the tools to simplify the process as much as possible without compromising flexibility, robustness, or security.\n\nAnd you can use and implement secure, standard protocols, like OAuth2 in a relatively simple way.\n\nYou can learn more in the **Advanced User Guide** about how to use OAuth2 \"scopes\", for a more fine-grained permission system, following these same standards. OAuth2 with scopes is the mechanism used by many big authentication providers, like Facebook, Google, GitHub, Microsoft, X (Twitter), etc. to authorize third party applications to interact with their APIs on behalf of their users.\n\n[5] OAuth2 scopes\nURL: https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/\n# OAuth2 scopes { #oauth2-scopes }\n\nYou can use OAuth2 scopes directly with **FastAPI**, they are integrated to work seamlessly.\n\nThis would allow you to have a more fine-grained permission system, following the OAuth2 standard, integrated into your OpenAPI application (and the API docs).\n\nOAuth2 with scopes is the mechanism used by many big authentication providers, like Facebook, Google, GitHub, Microsoft, X (Twitter), etc. They use it to provide specific permissions to users and applications.\n\nEvery time you \"log in with\" Facebook, Google, GitHub, Microsoft, X (Twitter), that application is using OAuth2 with scopes.\n\nIn this section you will see how to manage authentication and authorization with the same OAuth2 with scopes in your **FastAPI** application.\n\n/// warning\n\nThis is a more or less advanced section. If you are just starting, you can skip it.\n\nYou don't necessarily need OAuth2 scopes, and you can handle authentication and authorization however you want.\n\nBut OAuth2 with scopes can be nicely integrated into your API (with OpenAPI) and your API docs.\n\nNevertheless, you still enforce those scopes, or any other security/authorization requirement, however you need, in your code.\n\nIn many cases, OAuth2 with scopes can be an overkill.\n\nBut if you know you need it, or you are curious, keep reading.\n\n///",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Security - First Steps",
+          "url": "https://fastapi.tiangolo.com/tutorial/security/first-steps/",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Security Tools > OAuth2 Authentication",
+          "url": "https://fastapi.tiangolo.com/reference/security/#oauth2-authentication",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Get Current User",
+          "url": "https://fastapi.tiangolo.com/tutorial/security/get-current-user/",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "OAuth2 with Password (and hashing), Bearer with JWT tokens > Recap",
+          "url": "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/#recap",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "OAuth2 scopes",
+          "url": "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 0.6666666666666666,
+        "unsupported_claims": [
+          "Aquí tienes un ejemplo basado en la sección 'Get Current User':"
+        ],
+        "reason": "The context includes the sections 'Get Current User' and 'OAuth2 with Password (and hashing), Bearer with JWT tokens > Recap' as relevant for protecting endpoints and obtaining the current user with OAuth2 in FastAPI, and it shows defining OAuth2PasswordBearer and using Depends to get the token. However, the answer claims to provide an example based on 'Get Current User' but does not actually include any example code, so that claim is unsupported.",
+        "claims": [
+          {
+            "text": "Para proteger un endpoint con OAuth2 en FastAPI y obtener el usuario actual, puedes seguir los pasos descritos en la sección 'Get Current User' y 'OAuth2 with Password (and hashing), Bearer with JWT tokens > Recap'.",
+            "supported": true
+          },
+          {
+            "text": "Primero, define un esquema de OAuth2PasswordBearer y luego usa `Depends` para obtener el usuario actual en tu función de ruta de operación.",
+            "supported": true
+          },
+          {
+            "text": "Aquí tienes un ejemplo basado en la sección 'Get Current User':",
+            "supported": false
+          }
+        ]
+      },
+      "judge_tokens": 1816,
+      "judge_cost_usd": 0.000982,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g02",
+      "question": "¿Cómo declaro un parámetro de ruta con tipo int para que FastAPI lo valide automáticamente?",
+      "lang": "es",
+      "category": "in_basic",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/tutorial/path-params/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about declaring a path parameter with a specific type in FastAPI.",
+      "language": "es",
+      "search_query": "How do I declare a path parameter with a specific type in FastAPI?",
+      "translated": true,
+      "best_distance": 0.3318,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/path-params/#path-parameters-with-types",
+        "https://fastapi.tiangolo.com/tutorial/path-params/",
+        "https://fastapi.tiangolo.com/tutorial/path-params/#openapi-support",
+        "https://fastapi.tiangolo.com/tutorial/path-params/#path-convertor",
+        "https://fastapi.tiangolo.com/tutorial/path-params/#declare-a-path-parameter"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/tutorial/path-params/#path-parameters-with-types"
+      ],
+      "grounded": true,
+      "answer": "Para declarar un parámetro de ruta con tipo `int` en FastAPI, puedes hacerlo utilizando type annotations en la función de la ruta. Por ejemplo:",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 456,
+        "classifier_completion_tokens": 60,
+        "embedding_tokens": 15,
+        "prompt_tokens": 1020,
+        "completion_tokens": 67
+      },
+      "tokens": 1618,
+      "cost_usd": 3e-07,
+      "latency_ms": 35310.35210005939,
+      "judge_context": "[1] Path Parameters > Path parameters with types\nURL: https://fastapi.tiangolo.com/tutorial/path-params/#path-parameters-with-types\n## Path parameters with types\n\nYou can declare the type of a path parameter in the function, using standard Python type annotations:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: int):  # highlight\n    return {\"item_id\": item_id}\n```\n\nIn this case, `item_id` is declared to be an `int`.\n\n/// tip\n\nThis will give you editor support inside of your function, with error checks, completion, etc.\n\n///\n\n[2] Path Parameters\nURL: https://fastapi.tiangolo.com/tutorial/path-params/\n# Path Parameters { #path-parameters }\n\nYou can declare path \"parameters\" or \"variables\" with the same syntax used by Python format strings:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/items/{item_id}\")  # highlight\nasync def read_item(item_id):  # highlight\n    return {\"item_id\": item_id}\n```\n\nThe value of the path parameter `item_id` will be passed to your function as the argument `item_id`.\n\nSo, if you run this example and go to [http://127.0.0.1:8000/items/foo](http://127.0.0.1:8000/items/foo), you will see a response of:\n\n```JSON\n{\"item_id\":\"foo\"}\n```\n\n[3] Path Parameters > OpenAPI support\nURL: https://fastapi.tiangolo.com/tutorial/path-params/#openapi-support\n### OpenAPI support { #openapi-support }\n\nOpenAPI doesn't support a way to declare a *path parameter* to contain a *path* inside, as that could lead to scenarios that are difficult to test and define.\n\nNevertheless, you can still do it in **FastAPI**, using one of the internal tools from Starlette.\n\nAnd the docs would still work, although not adding any documentation telling that the parameter should contain a path.\n\n[4] Path Parameters > Path convertor\nURL: https://fastapi.tiangolo.com/tutorial/path-params/#path-convertor\n### Path convertor { #path-convertor }\n\nUsing an option directly from Starlette you can declare a *path parameter* containing a *path* using a URL like:\n\n```\n/files/{file_path:path}\n```\n\nIn this case, the name of the parameter is `file_path`, and the last part, `:path`, tells it that the parameter should match any *path*.\n\nSo, you can use it with:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/files/{file_path:path}\")  # highlight\nasync def read_file(file_path: str):\n    return {\"file_path\": file_path}\n```\n\n/// tip\n\nYou might need the parameter to contain `/home/johndoe/myfile.txt`, with a leading slash (`/`).\n\nIn that case, the URL would be: `/files//home/johndoe/myfile.txt`, with a double slash (`//`) between `files` and `home`.\n\n///\n\n[5] Path Parameters > Declare a *path parameter*\nURL: https://fastapi.tiangolo.com/tutorial/path-params/#declare-a-path-parameter\n### Declare a *path parameter* { #declare-a-path-parameter }\n\nThen create a *path parameter* with a type annotation using the enum class you created (`ModelName`):\n\n```python\nfrom enum import Enum\n\nfrom fastapi import FastAPI\n\n\nclass ModelName(str, Enum):\n    alexnet = \"alexnet\"\n    resnet = \"resnet\"\n    lenet = \"lenet\"\n\n\napp = FastAPI()\n\n\n@app.get(\"/models/{model_name}\")\nasync def get_model(model_name: ModelName):  # highlight\n    if model_name is ModelName.alexnet:\n        return {\"model_name\": model_name, \"message\": \"Deep Learning FTW!\"}\n\n    if model_name.value == \"lenet\":\n        return {\"model_name\": model_name, \"message\": \"LeCNN all the images\"}\n\n    return {\"model_name\": model_name, \"message\": \"Have some residuals\"}\n```",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Path Parameters > Path parameters with types",
+          "url": "https://fastapi.tiangolo.com/tutorial/path-params/#path-parameters-with-types",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Path Parameters",
+          "url": "https://fastapi.tiangolo.com/tutorial/path-params/",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Path Parameters > OpenAPI support",
+          "url": "https://fastapi.tiangolo.com/tutorial/path-params/#openapi-support",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "Path Parameters > Path convertor",
+          "url": "https://fastapi.tiangolo.com/tutorial/path-params/#path-convertor",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "Path Parameters > Declare a *path parameter*",
+          "url": "https://fastapi.tiangolo.com/tutorial/path-params/#declare-a-path-parameter",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 1.0,
+        "unsupported_claims": [],
+        "reason": "The context explicitly shows how to declare a path parameter with type int using Python type annotations in the function definition.",
+        "claims": [
+          {
+            "text": "Para declarar un parámetro de ruta con tipo `int` en FastAPI, puedes hacerlo utilizando type annotations en la función de la ruta.",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 1487,
+      "judge_cost_usd": 0.0006716000000000001,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g03",
+      "question": "¿Cómo hago que un endpoint de creación devuelva el código de estado 201 en lugar de 200?",
+      "lang": "es",
+      "category": "in_basic",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/tutorial/response-status-code/"
+      ],
+      "route": "no_se",
+      "reason": "insufficient_context",
+      "is_fastapi": true,
+      "classifier_reason": "The question is about how to return a specific status code from a FastAPI endpoint.",
+      "language": "es",
+      "search_query": "How do I make a create endpoint return status code 201 instead of 200?",
+      "translated": true,
+      "best_distance": 0.5354,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/response-status-code/",
+        "https://fastapi.tiangolo.com/advanced/response-change-status-code/#use-case",
+        "https://fastapi.tiangolo.com/tutorial/response-status-code/#about-http-status-codes",
+        "https://fastapi.tiangolo.com/tutorial/path-operation-configuration/#response-status-code",
+        "https://fastapi.tiangolo.com/advanced/response-change-status-code/"
+      ],
+      "citations": [],
+      "grounded": false,
+      "answer": "No encontré esto en la documentación de FastAPI indexada, así que no voy a inventar una respuesta.",
+      "tools_used": [
+        "search_docs"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 464,
+        "classifier_completion_tokens": 67,
+        "embedding_tokens": 17,
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "tokens": 548,
+      "cost_usd": 3.4000000000000003e-07,
+      "latency_ms": 9576.299600070342,
+      "judge_context": null,
+      "context_parts": [],
+      "judge": null,
+      "judge_tokens": 0,
+      "judge_cost_usd": 0.0,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g04",
+      "question": "¿Cómo funciona una dependencia con yield para abrir y cerrar una sesión de base de datos?",
+      "lang": "es",
+      "category": "in_intermediate",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about how dependency with yield works in FastAPI, specifically for opening and closing a database session.",
+      "language": "es",
+      "search_query": "How does a dependency with yield work for opening and closing a database session in FastAPI?",
+      "translated": true,
+      "best_distance": 0.2577,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#a-database-dependency-with-yield",
+        "https://fastapi.tiangolo.com/advanced/advanced-dependencies/#dependencies-with-yield-and-streamingresponse-technical-details",
+        "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/",
+        "https://fastapi.tiangolo.com/tutorial/sql-databases/#create-a-session-dependency"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#a-database-dependency-with-yield"
+      ],
+      "grounded": true,
+      "answer": "Una dependencia con `yield` para abrir y cerrar una sesión de base de datos funciona de la siguiente manera: se utiliza `yield` para devolver el objeto de la sesión y permitir que se utilice en las operaciones de rutas. Antes de que se cree la respuesta, se ejecuta el código que se encuentra antes del `yield`. En este código se puede realizar la conexión a la base de datos. Después de que se responda, se ejecuta el código que se encuentra después del `yield`, donde se realiza la operación de cierre, como se muestra en el ejemplo siguiente: \n\n```python\nasync def get_db():\n    db = DBSession()  # highlight\n    try:  # highlight\n        yield db  # highlight\n    finally:\n        db.close()\n```\n\nEn este ejemplo, `db = DBSession()` se ejecuta antes de `yield`, y `db.close()` se ejecuta después de `yield`, asegurando que la conexión a la base de datos se cierre adecuadamente después de que se responda la solicitud.\n\n",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 455,
+        "classifier_completion_tokens": 69,
+        "embedding_tokens": 18,
+        "prompt_tokens": 1027,
+        "completion_tokens": 282
+      },
+      "tokens": 1851,
+      "cost_usd": 3.6e-07,
+      "latency_ms": 57964.91519990377,
+      "judge_context": "[1] Dependencies with yield > A database dependency with `yield`\nURL: https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#a-database-dependency-with-yield\n## A database dependency with `yield`\n\nFor example, you could use this to create a database session and close it after finishing.\n\nOnly the code prior to and including the `yield` statement is executed before creating a response:\n\n```python\nasync def get_db():\n    db = DBSession()  # highlight\n    try:  # highlight\n        yield db  # highlight\n    finally:\n        db.close()\n```\n\nThe yielded value is what is injected into *path operations* and other dependencies:\n\n```python\nasync def get_db():\n    db = DBSession()\n    try:\n        yield db  # highlight\n    finally:\n        db.close()\n```\n\nThe code following the `yield` statement is executed after the response:\n\n```python\nasync def get_db():\n    db = DBSession()\n    try:\n        yield db\n    finally:  # highlight\n        db.close()  # highlight\n```\n\n/// tip\n\nYou can use `async` or regular functions.\n\n**FastAPI** will do the right thing with each, the same as with normal dependencies.\n\n///\n\n[2] Advanced Dependencies > Dependencies with `yield` and `StreamingResponse`, Technical Details\nURL: https://fastapi.tiangolo.com/advanced/advanced-dependencies/#dependencies-with-yield-and-streamingresponse-technical-details\n```python\ndef get_user(user_id: int, session: Annotated[Session, Depends(get_session)]):\n    user = session.get(User, user_id)\n    if not user:\n        raise HTTPException(status_code=403, detail=\"Not authorized\")\n    session.close()  # highlight\n```\n\nThat way the session would release the database connection, so other requests could use it.\n\nIf you have a different use case that needs to exit early from a dependency with `yield`, please create a [GitHub Discussion Question](https://github.com/fastapi/fastapi/discussions/new?category=questions) with your specific use case and why you would benefit from having early closing for dependencies with `yield`.\n\nIf there are compelling use cases for early closing in dependencies with `yield`, I would consider adding a new way to opt in to early closing.\n\n[3] Dependencies with yield\nURL: https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/\n# Dependencies with yield { #dependencies-with-yield }\n\nFastAPI supports dependencies that do some <dfn title='sometimes also called \"exit code\", \"cleanup code\", \"teardown code\", \"closing code\", \"context manager exit code\", etc.'>extra steps after finishing</dfn>.\n\nTo do this, use `yield` instead of `return`, and write the extra steps (code) after.\n\n/// tip\n\nMake sure to use `yield` one single time per dependency.\n\n///\n\n/// note | Technical Details\n\nAny function that is valid to use with:\n\n* [`@contextlib.contextmanager`](https://docs.python.org/3/library/contextlib.html#contextlib.contextmanager) or\n* [`@contextlib.asynccontextmanager`](https://docs.python.org/3/library/contextlib.html#contextlib.asynccontextmanager)\n\nwould be valid to use as a **FastAPI** dependency.\n\nIn fact, FastAPI uses those two decorators internally.\n\n///\n\n[4] SQL (Relational) Databases > Create a Session Dependency\nURL: https://fastapi.tiangolo.com/tutorial/sql-databases/#create-a-session-dependency\n### Create a Session Dependency { #create-a-session-dependency }\n\nA **`Session`** is what stores the **objects in memory** and keeps track of any changes needed in the data, then it **uses the `engine`** to communicate with the database.\n\nWe will create a FastAPI **dependency** with `yield` that will provide a new `Session` for each request. This is what ensures that we use a single session per request. 🤓\n\nThen we create an `Annotated` dependency `SessionDep` to simplify the rest of the code that will use this dependency.\n\n```python\ndef get_session():  # highlight\n    with Session(engine) as session:  # highlight\n        yield session  # highlight\n\n\nSessionDep = Annotated[Session, Depends(get_session)]  # highlight\n```",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Dependencies with yield > A database dependency with `yield`",
+          "url": "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#a-database-dependency-with-yield",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Advanced Dependencies > Dependencies with `yield` and `StreamingResponse`, Technical Details",
+          "url": "https://fastapi.tiangolo.com/advanced/advanced-dependencies/#dependencies-with-yield-and-streamingresponse-technical-details",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Dependencies with yield",
+          "url": "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "SQL (Relational) Databases > Create a Session Dependency",
+          "url": "https://fastapi.tiangolo.com/tutorial/sql-databases/#create-a-session-dependency",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 1.0,
+        "unsupported_claims": [],
+        "reason": "Todas las afirmaciones están explícitamente descritas en el contexto, incluyendo el ejemplo de código y la explicación del flujo de ejecución antes y después del yield.",
+        "claims": [
+          {
+            "text": "Una dependencia con `yield` para abrir y cerrar una sesión de base de datos funciona de la siguiente manera: se utiliza `yield` para devolver el objeto de la sesión y permitir que se utilice en las operaciones de rutas.",
+            "supported": true
+          },
+          {
+            "text": "Antes de que se cree la respuesta, se ejecuta el código que se encuentra antes del `yield`.",
+            "supported": true
+          },
+          {
+            "text": "En este código se puede realizar la conexión a la base de datos.",
+            "supported": true
+          },
+          {
+            "text": "Después de que se responda, se ejecuta el código que se encuentra después del `yield`, donde se realiza la operación de cierre, como se muestra en el ejemplo siguiente.",
+            "supported": true
+          },
+          {
+            "text": "En el ejemplo de código, `db = DBSession()` se ejecuta antes de `yield`.",
+            "supported": true
+          },
+          {
+            "text": "En el ejemplo de código, `db.close()` se ejecuta después de `yield`.",
+            "supported": true
+          },
+          {
+            "text": "Esto asegura que la conexión a la base de datos se cierre adecuadamente después de que se responda la solicitud.",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 1879,
+      "judge_cost_usd": 0.001066,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g05",
+      "question": "¿Cómo construyo una imagen de Docker para mi aplicación FastAPI?",
+      "lang": "es",
+      "category": "in_intermediate",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/deployment/docker/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about Docker deployment, which is related to FastAPI.",
+      "language": "es",
+      "search_query": "How do I build a Docker image for my FastAPI application?",
+      "translated": true,
+      "best_distance": 0.2252,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/deployment/docker/#build-a-docker-image-for-fastapi",
+        "https://fastapi.tiangolo.com/deployment/docker/#build-the-docker-image",
+        "https://fastapi.tiangolo.com/deployment/docker/#build-a-docker-image-with-a-single-file-fastapi",
+        "https://fastapi.tiangolo.com/deployment/docker/",
+        "https://fastapi.tiangolo.com/deployment/docker/#base-docker-image"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/deployment/docker/#build-a-docker-image-for-fastapi",
+        "https://fastapi.tiangolo.com/deployment/docker/#build-the-docker-image",
+        "https://fastapi.tiangolo.com/deployment/docker/#build-a-docker-image-with-a-single-file-fastapi"
+      ],
+      "grounded": true,
+      "answer": "Para construir una imagen de Docker para tu aplicación FastAPI, sigue estos pasos basados en el ejemplo proporcionado en la documentación de FastAPI: \n\n1. Asegúrate de tener tu aplicación FastAPI en un directorio con un archivo `Dockerfile` y los archivos necesarios, como `app`, `requirements.txt`, etc.\n2. Navega al directorio del proyecto que contiene tu `Dockerfile`.\n3. Ejecuta el siguiente comando para construir la imagen de Docker:\n\n```console\n$ docker build -t myimage .\n```\n\nDonde `myimage` es el nombre que le das a tu imagen de Docker, y el punto (`.`) al final indica que Docker debe usar el directorio actual para construir la imagen.\n\nSi tu aplicación FastAPI es un solo archivo, como `main.py`, puedes seguir los pasos similares pero ajustando los caminos en tu `Dockerfile` para copiar directamente el archivo `main.py` en lugar de un directorio `./app`.\n\nPara más detalles, puedes consultar la sección 'Build a Docker Image for FastAPI' en la documentación de FastAPI.\n\n",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 449,
+        "classifier_completion_tokens": 56,
+        "embedding_tokens": 13,
+        "prompt_tokens": 1353,
+        "completion_tokens": 341
+      },
+      "tokens": 2212,
+      "cost_usd": 2.6e-07,
+      "latency_ms": 68703.71540007181,
+      "judge_context": "[1] FastAPI in Containers - Docker > Build a Docker Image for FastAPI\nURL: https://fastapi.tiangolo.com/deployment/docker/#build-a-docker-image-for-fastapi\n## Build a Docker Image for FastAPI\n\nOkay, let's build something now! 🚀\n\nI'll show you how to build a **Docker image** for FastAPI **from scratch**, based on the **official Python** image.\n\nThis is what you would want to do in **most cases**, for example:\n\n* Using **Kubernetes** or similar tools\n* When running on a **Raspberry Pi**\n* Using a cloud service that would run a container image for you, etc.\n\n[2] FastAPI in Containers - Docker > Build the Docker Image\nURL: https://fastapi.tiangolo.com/deployment/docker/#build-the-docker-image\n### Build the Docker Image { #build-the-docker-image }\n\nNow that all the files are in place, let's build the container image.\n\n* Go to the project directory (in where your `Dockerfile` is, containing your `app` directory).\n* Build your FastAPI image:\n\n<div class=\"termy\">\n\n```console\n$ docker build -t myimage .\n\n---> 100%\n```\n\n</div>\n\n/// tip\n\nNotice the `.` at the end, it's equivalent to `./`, it tells Docker the directory to use to build the container image.\n\nIn this case, it's the same current directory (`.`).\n\n///\n\n[3] FastAPI in Containers - Docker > Build a Docker Image with a Single-File FastAPI\nURL: https://fastapi.tiangolo.com/deployment/docker/#build-a-docker-image-with-a-single-file-fastapi\n## Build a Docker Image with a Single-File FastAPI { #build-a-docker-image-with-a-single-file-fastapi }\n\nIf your FastAPI is a single file, for example, `main.py` without an `./app` directory, your file structure could look like this:\n\n```\n.\n├── Dockerfile\n├── main.py\n└── requirements.txt\n```\n\nThen you would just have to change the corresponding paths to copy the file inside the `Dockerfile`:\n\n```{ .dockerfile .annotate hl_lines=\"10  13\" }\nFROM python:3.14\n\nWORKDIR /code\n\nCOPY ./requirements.txt /code/requirements.txt\n\nRUN pip install --no-cache-dir --upgrade -r /code/requirements.txt\n\n# (1)!\nCOPY ./main.py /code/\n\n# (2)!\nCMD [\"fastapi\", \"run\", \"main.py\", \"--port\", \"80\"]\n```\n\n1. Copy the `main.py` file to the `/code` directory directly (without any `./app` directory).\n\n2. Use `fastapi run` to serve your application in the single file `main.py`.\n\nWhen you pass the file to `fastapi run` it will detect automatically that it is a single file and not part of a package and will know how to import it and serve your FastAPI app. 😎\n\n[4] FastAPI in Containers - Docker\nURL: https://fastapi.tiangolo.com/deployment/docker/\n# FastAPI in Containers - Docker { #fastapi-in-containers-docker }\n\nWhen deploying FastAPI applications a common approach is to build a **Linux container image**. It's normally done using [**Docker**](https://www.docker.com/). You can then deploy that container image in one of a few possible ways.\n\nUsing Linux containers has several advantages including **security**, **replicability**, **simplicity**, and others.\n\n/// tip\n\nIn a hurry and already know this stuff? Jump to the [`Dockerfile` below 👇](#build-a-docker-image-for-fastapi).\n\n///\n\n<details>\n<summary>Dockerfile Preview 👀</summary>\n\n```Dockerfile\nFROM python:3.14\n\nWORKDIR /code\n\nCOPY ./requirements.txt /code/requirements.txt\n\nRUN pip install --no-cache-dir --upgrade -r /code/requirements.txt\n\nCOPY ./app /code/app\n\nCMD [\"fastapi\", \"run\", \"app/main.py\", \"--port\", \"80\"]\n\n# If running behind a proxy like Nginx or Traefik add --proxy-headers\n# CMD [\"fastapi\", \"run\", \"app/main.py\", \"--port\", \"80\", \"--proxy-headers\"]\n```\n\n</details>\n\n[5] FastAPI in Containers - Docker > Base Docker Image\nURL: https://fastapi.tiangolo.com/deployment/docker/#base-docker-image\n### Base Docker Image { #base-docker-image }\n\nThere used to be an official FastAPI Docker image: [tiangolo/uvicorn-gunicorn-fastapi](https://github.com/tiangolo/uvicorn-gunicorn-fastapi-docker). But it is now deprecated. ⛔️\n\nYou should probably **not** use this base Docker image (or any other similar one).\n\nIf you are using **Kubernetes** (or others) and you are already setting **replication** at the cluster level, with multiple **containers**. In those cases, you are better off **building an image from scratch** as described above: [Build a Docker Image for FastAPI](#build-a-docker-image-for-fastapi).\n\nAnd if you need to have multiple workers, you can simply use the `--workers` command line option.\n\n/// note | Technical Details\n\nThe Docker image was created when Uvicorn didn't support managing and restarting dead workers, so it was needed to use Gunicorn with Uvicorn, which added quite some complexity, just to have Gunicorn manage and restart the Uvicorn worker processes.\n\nBut now that Uvicorn (and the `fastapi` command) support using `--workers`, there's no reason to use a base Docker image instead of building your own (it's pretty much the same amount of code 😅).\n\n///",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "FastAPI in Containers - Docker > Build a Docker Image for FastAPI",
+          "url": "https://fastapi.tiangolo.com/deployment/docker/#build-a-docker-image-for-fastapi",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "FastAPI in Containers - Docker > Build the Docker Image",
+          "url": "https://fastapi.tiangolo.com/deployment/docker/#build-the-docker-image",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "FastAPI in Containers - Docker > Build a Docker Image with a Single-File FastAPI",
+          "url": "https://fastapi.tiangolo.com/deployment/docker/#build-a-docker-image-with-a-single-file-fastapi",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "FastAPI in Containers - Docker",
+          "url": "https://fastapi.tiangolo.com/deployment/docker/",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "FastAPI in Containers - Docker > Base Docker Image",
+          "url": "https://fastapi.tiangolo.com/deployment/docker/#base-docker-image",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 1.0,
+        "unsupported_claims": [],
+        "reason": "Todas las afirmaciones están directamente respaldadas por la documentación proporcionada en el contexto, incluyendo el comando para construir la imagen, la estructura del proyecto, el uso del punto en el comando docker build, y la opción para aplicaciones de un solo archivo.",
+        "claims": [
+          {
+            "text": "Para construir una imagen de Docker para tu aplicación FastAPI, sigue estos pasos basados en el ejemplo proporcionado en la documentación de FastAPI",
+            "supported": true
+          },
+          {
+            "text": "Asegúrate de tener tu aplicación FastAPI en un directorio con un archivo Dockerfile y los archivos necesarios, como app, requirements.txt, etc.",
+            "supported": true
+          },
+          {
+            "text": "Navega al directorio del proyecto que contiene tu Dockerfile.",
+            "supported": true
+          },
+          {
+            "text": "Ejecuta el siguiente comando para construir la imagen de Docker: docker build -t myimage .",
+            "supported": true
+          },
+          {
+            "text": "myimage es el nombre que le das a tu imagen de Docker.",
+            "supported": true
+          },
+          {
+            "text": "El punto (.) al final indica que Docker debe usar el directorio actual para construir la imagen.",
+            "supported": true
+          },
+          {
+            "text": "Si tu aplicación FastAPI es un solo archivo, como main.py, puedes seguir los pasos similares pero ajustando los caminos en tu Dockerfile para copiar directamente el archivo main.py en lugar de un directorio ./app.",
+            "supported": true
+          },
+          {
+            "text": "Para más detalles, puedes consultar la sección 'Build a Docker Image for FastAPI' en la documentación de FastAPI.",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 2241,
+      "judge_cost_usd": 0.0012612,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g06",
+      "question": "¿Cómo recibo campos de un formulario HTML en lugar de JSON?",
+      "lang": "es",
+      "category": "in_basic",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/tutorial/request-forms/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about receiving form data in FastAPI, which is documented.",
+      "language": "es",
+      "search_query": "How do I receive form data in FastAPI?",
+      "translated": true,
+      "best_distance": 0.3761,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/request-files/#what-is-form-data",
+        "https://fastapi.tiangolo.com/tutorial/request-form-models/",
+        "https://fastapi.tiangolo.com/tutorial/request-forms/#about-form-fields",
+        "https://fastapi.tiangolo.com/tutorial/request-form-models/#summary",
+        "https://fastapi.tiangolo.com/tutorial/request-forms/#import-form"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/tutorial/request-files/#what-is-form-data",
+        "https://fastapi.tiangolo.com/tutorial/request-forms/#about-form-fields"
+      ],
+      "grounded": true,
+      "answer": "Para recibir campos de un formulario HTML en lugar de JSON, FastAPI manejará automáticamente este tipo de datos. Si un formulario HTML envía datos, estos se codifican normalmente usando el tipo de contenido `application/x-www-form-urlencoded` cuando no incluye archivos. Si el formulario incluye archivos, se codifica como `multipart/form-data`. FastAPI se encargará de leer estos datos desde el lugar correcto en lugar de JSON.",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 449,
+        "classifier_completion_tokens": 54,
+        "embedding_tokens": 10,
+        "prompt_tokens": 996,
+        "completion_tokens": 141
+      },
+      "tokens": 1650,
+      "cost_usd": 2.0000000000000002e-07,
+      "latency_ms": 39043.75360021368,
+      "judge_context": "[1] Request Files > What is \"Form Data\"\nURL: https://fastapi.tiangolo.com/tutorial/request-files/#what-is-form-data\n## What is \"Form Data\"\n\nThe way HTML forms (`<form></form>`) send the data to the server normally uses a \"special\" encoding for that data, it's different from JSON.\n\n**FastAPI** will make sure to read that data from the right place instead of JSON.\n\n/// note | Technical Details\n\nData from forms is normally encoded using the \"media type\" `application/x-www-form-urlencoded` when it doesn't include files.\n\nBut when the form includes files, it is encoded as `multipart/form-data`. If you use `File`, **FastAPI** will know it has to get the files from the correct part of the body.\n\nIf you want to read more about these encodings and form fields, head to the [<abbr title=\"Mozilla Developer Network\">MDN</abbr> web docs for `POST`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/POST).\n\n///\n\n/// warning\n\nYou can declare multiple `File` and `Form` parameters in a *path operation*, but you can't also declare `Body` fields that you expect to receive as JSON, as the request will have the body encoded using `multipart/form-data` instead of `application/json`.\n\nThis is not a limitation of **FastAPI**, it's part of the HTTP protocol.\n\n///\n\n[2] Form Models\nURL: https://fastapi.tiangolo.com/tutorial/request-form-models/\n# Form Models { #form-models }\n\nYou can use **Pydantic models** to declare **form fields** in FastAPI.\n\n/// note\n\nTo use forms, first install [`python-multipart`](https://github.com/Kludex/python-multipart).\n\nAdd it to your project:\n\n```console\n$ uv add python-multipart\n```\n\n///\n\n/// note\n\nThis is supported since FastAPI version `0.113.0`. 🤓\n\n///\n\n[3] Form Data > About \"Form Fields\"\nURL: https://fastapi.tiangolo.com/tutorial/request-forms/#about-form-fields\n## About \"Form Fields\" { #about-form-fields }\n\nThe way HTML forms (`<form></form>`) send the data to the server normally uses a \"special\" encoding for that data, it's different from JSON.\n\n**FastAPI** will make sure to read that data from the right place instead of JSON.\n\n/// note | Technical Details\n\nData from forms is normally encoded using the \"media type\" `application/x-www-form-urlencoded`.\n\nBut when the form includes files, it is encoded as `multipart/form-data`. You'll read about handling files in the next chapter.\n\nYou can use `Form(media_type=\"multipart/form-data\")` to describe a multipart form in OpenAPI. Setting it on one parameter is enough when combining form parameters or models.\n\nIf you want to read more about these encodings and form fields, head to the [<abbr title=\"Mozilla Developer Network\">MDN</abbr> web docs for `POST`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/POST).\n\n///\n\n/// warning\n\nYou can declare multiple `Form` parameters in a *path operation*, but you can't also declare `Body` fields that you expect to receive as JSON, as the request will have the body encoded using `application/x-www-form-urlencoded` instead of `application/json`.\n\nThis is not a limitation of **FastAPI**, it's part of the HTTP protocol.\n\n///\n\n[4] Form Models > Summary\nURL: https://fastapi.tiangolo.com/tutorial/request-form-models/#summary\n## Summary { #summary }\n\nYou can use Pydantic models to declare form fields in FastAPI. 😎\n\n[5] Form Data > Import `Form`\nURL: https://fastapi.tiangolo.com/tutorial/request-forms/#import-form\n## Import `Form` { #import-form }\n\nImport `Form` from `fastapi`:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Form  # highlight\n\napp = FastAPI()\n\n\n@app.post(\"/login/\")\nasync def login(username: Annotated[str, Form()], password: Annotated[str, Form()]):\n    return {\"username\": username}\n```",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Request Files > What is \"Form Data\"",
+          "url": "https://fastapi.tiangolo.com/tutorial/request-files/#what-is-form-data",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Form Models",
+          "url": "https://fastapi.tiangolo.com/tutorial/request-form-models/",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Form Data > About \"Form Fields\"",
+          "url": "https://fastapi.tiangolo.com/tutorial/request-forms/#about-form-fields",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "Form Models > Summary",
+          "url": "https://fastapi.tiangolo.com/tutorial/request-form-models/#summary",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "Form Data > Import `Form`",
+          "url": "https://fastapi.tiangolo.com/tutorial/request-forms/#import-form",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 1.0,
+        "unsupported_claims": [],
+        "reason": "Todas las afirmaciones están explícitamente indicadas en el contexto, especialmente en las secciones [1] y [3].",
+        "claims": [
+          {
+            "text": "Para recibir campos de un formulario HTML en lugar de JSON, FastAPI manejará automáticamente este tipo de datos.",
+            "supported": true
+          },
+          {
+            "text": "Si un formulario HTML envía datos, estos se codifican normalmente usando el tipo de contenido `application/x-www-form-urlencoded` cuando no incluye archivos.",
+            "supported": true
+          },
+          {
+            "text": "Si el formulario incluye archivos, se codifica como `multipart/form-data`.",
+            "supported": true
+          },
+          {
+            "text": "FastAPI se encargará de leer estos datos desde el lugar correcto en lugar de JSON.",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 1595,
+      "judge_cost_usd": 0.0008108,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g07",
+      "question": "¿Cómo creo un middleware que mida el tiempo de cada petición y lo agregue en una cabecera?",
+      "lang": "es",
+      "category": "in_intermediate",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/tutorial/middleware/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about creating a middleware in FastAPI.",
+      "language": "es",
+      "search_query": "How do I create a middleware to measure the time of each request and add it to a header?",
+      "translated": true,
+      "best_distance": 0.4709,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/middleware/#create-a-middleware",
+        "https://fastapi.tiangolo.com/tutorial/middleware/",
+        "https://fastapi.tiangolo.com/tutorial/middleware/#other-middlewares",
+        "https://fastapi.tiangolo.com/tutorial/middleware/#before-and-after-the-response",
+        "https://fastapi.tiangolo.com/advanced/middleware/"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/tutorial/middleware/#create-a-middleware",
+        "https://fastapi.tiangolo.com/tutorial/middleware/#before-and-after-the-response"
+      ],
+      "grounded": true,
+      "answer": "Para crear un middleware que mida el tiempo de cada petición y lo agregue en una cabecera, puedes seguir el ejemplo proporcionado en el fragmento de contexto [1] y [4]. Aquí tienes el código modificado para que se ajuste a tu solicitud en español y cumpla con el propósito de agregar un tiempo de procesamiento en una cabecera personalizada `X-Process-Time` en cada respuesta de la solicitud HTTP: \n\n```python\nimport time\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n@app.middleware(",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 458,
+        "classifier_completion_tokens": 60,
+        "embedding_tokens": 20,
+        "prompt_tokens": 1187,
+        "completion_tokens": 176
+      },
+      "tokens": 1901,
+      "cost_usd": 4.0000000000000003e-07,
+      "latency_ms": 47624.436100013554,
+      "judge_context": "[1] Middleware > Create a middleware\nURL: https://fastapi.tiangolo.com/tutorial/middleware/#create-a-middleware\n## Create a middleware\n\nTo create a middleware you use the decorator `@app.middleware(\"http\")` on top of a function.\n\nThe middleware function receives:\n\n* The `request`.\n* A function `call_next` that will receive the `request` as a parameter.\n    * This function will pass the `request` to the corresponding *path operation*.\n    * Then it returns the `response` generated by the corresponding *path operation*.\n* You can then further modify the `response` before returning it.\n\n```python\nimport time\n\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n\n@app.middleware(\"http\")  # highlight\nasync def add_process_time_header(request: Request, call_next):  # highlight\n    start_time = time.perf_counter()\n    response = await call_next(request)  # highlight\n    process_time = time.perf_counter() - start_time\n    response.headers[\"X-Process-Time\"] = str(process_time)\n    return response  # highlight\n```\n\n/// tip\n\nKeep in mind that custom proprietary headers can be added [using the `X-` prefix](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers).\n\nBut if you have custom headers that you want a client in a browser to be able to see, you need to add them to your CORS configurations ([CORS (Cross-Origin Resource Sharing)](cors.md)) using the parameter `expose_headers` documented in [Starlette's CORS docs](https://starlette.dev/middleware/#corsmiddleware).\n\n///\n\n/// note | Technical Details\n\nYou could also use `from starlette.requests import Request`.\n\n**FastAPI** provides it as a convenience for you, the developer. But it comes directly from Starlette.\n\n///\n\n[2] Middleware\nURL: https://fastapi.tiangolo.com/tutorial/middleware/\n# Middleware { #middleware }\n\nYou can add middleware to **FastAPI** applications.\n\nA \"middleware\" is a function that works with every **request** before it is processed by any specific *path operation*. And also with every **response** before returning it.\n\n* It takes each **request** that comes to your application.\n* It can then do something to that **request** or run any needed code.\n* Then it passes the **request** to be processed by the rest of the application (by some *path operation*).\n* It then takes the **response** generated by the application (by some *path operation*).\n* It can do something to that **response** or run any needed code.\n* Then it returns the **response**.\n\n/// note | Technical Details\n\nIf you have dependencies with `yield`, the exit code will run *after* the middleware.\n\nIf there were any background tasks (covered in the [Background Tasks](background-tasks.md) section, you will see it later), they will run *after* all the middleware.\n\n///\n\n[3] Middleware > Other middlewares\nURL: https://fastapi.tiangolo.com/tutorial/middleware/#other-middlewares\n## Other middlewares { #other-middlewares }\n\nYou can later read more about other middlewares in the [Advanced User Guide: Advanced Middleware](../advanced/middleware.md).\n\nYou will read about how to handle <abbr title=\"Cross-Origin Resource Sharing\">CORS</abbr> with a middleware in the next section.\n\n[4] Middleware > Before and after the `response`\nURL: https://fastapi.tiangolo.com/tutorial/middleware/#before-and-after-the-response\n### Before and after the `response` { #before-and-after-the-response }\n\nYou can add code to be run with the `request`,  before any *path operation* receives it.\n\nAnd also after the `response` is generated, before returning it.\n\nFor example, you could add a custom header `X-Process-Time` containing the time in seconds that it took to process the request and generate a response:\n\n```python\nimport time\n\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n\n@app.middleware(\"http\")\nasync def add_process_time_header(request: Request, call_next):\n    start_time = time.perf_counter()  # highlight\n    response = await call_next(request)\n    process_time = time.perf_counter() - start_time  # highlight\n    response.headers[\"X-Process-Time\"] = str(process_time)  # highlight\n    return response\n```\n\n/// tip\n\nHere we use [`time.perf_counter()`](https://docs.python.org/3/library/time.html#time.perf_counter) instead of `time.time()` because it can be more precise for these use cases. 🤓\n\n///\n\n[5] Advanced Middleware\nURL: https://fastapi.tiangolo.com/advanced/middleware/\n# Advanced Middleware { #advanced-middleware }\n\nIn the main tutorial you read how to add [Custom Middleware](../tutorial/middleware.md) to your application.\n\nAnd then you also read how to handle [CORS with the `CORSMiddleware`](../tutorial/cors.md).\n\nIn this section we'll see how to use other middlewares.",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Middleware > Create a middleware",
+          "url": "https://fastapi.tiangolo.com/tutorial/middleware/#create-a-middleware",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Middleware",
+          "url": "https://fastapi.tiangolo.com/tutorial/middleware/",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Middleware > Other middlewares",
+          "url": "https://fastapi.tiangolo.com/tutorial/middleware/#other-middlewares",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "Middleware > Before and after the `response`",
+          "url": "https://fastapi.tiangolo.com/tutorial/middleware/#before-and-after-the-response",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "Advanced Middleware",
+          "url": "https://fastapi.tiangolo.com/advanced/middleware/",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 1.0,
+        "unsupported_claims": [],
+        "reason": "El contexto proporciona un ejemplo claro y detallado de cómo crear un middleware que mide el tiempo de cada petición y agrega ese tiempo en una cabecera personalizada `X-Process-Time`. El asistente cita correctamente el ejemplo y sus detalles, sin añadir información no presente en el contexto.",
+        "claims": [
+          {
+            "text": "Para crear un middleware que mida el tiempo de cada petición y lo agregue en una cabecera, puedes seguir el ejemplo proporcionado en el fragmento de contexto [1] y [4].",
+            "supported": true
+          },
+          {
+            "text": "Aquí tienes el código modificado para que se ajuste a tu solicitud en español y cumpla con el propósito de agregar un tiempo de procesamiento en una cabecera personalizada `X-Process-Time` en cada respuesta de la solicitud HTTP.",
+            "supported": true
+          },
+          {
+            "text": "El código comienza con `import time` y `from fastapi import FastAPI, Request`.",
+            "supported": true
+          },
+          {
+            "text": "El código crea una instancia de FastAPI con `app = FastAPI()`.",
+            "supported": true
+          },
+          {
+            "text": "El código usa el decorador `@app.middleware` para definir un middleware.",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 1905,
+      "judge_cost_usd": 0.0010416000000000002,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g08",
+      "question": "¿Cómo divido mi aplicación en varios archivos con APIRouter y además aplico una dependencia a todas las rutas de la aplicación?",
+      "lang": "es",
+      "category": "in_multi",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/tutorial/bigger-applications/",
+        "https://fastapi.tiangolo.com/tutorial/dependencies/global-dependencies/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "Pregunta sobre cómo dividir una aplicación en varios archivos usando APIRouter y aplicar una dependencia a todas las rutas.",
+      "language": "es",
+      "search_query": "How do I split my application into multiple files using APIRouter and apply a dependency to all routes?",
+      "translated": true,
+      "best_distance": 0.4679,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/bigger-applications/#apirouter",
+        "https://fastapi.tiangolo.com/tutorial/bigger-applications/",
+        "https://fastapi.tiangolo.com/tutorial/bigger-applications/#import-the-apirouter",
+        "https://fastapi.tiangolo.com/tutorial/testing/#separating-tests",
+        "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-in-path-operation-decorators/#global-dependencies"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/tutorial/bigger-applications/#import-the-apirouter",
+        "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-in-path-operation-decorators/#global-dependencies"
+      ],
+      "grounded": true,
+      "answer": "Para dividir tu aplicación en varios archivos utilizando `APIRouter` y aplicar una dependencia a todas las rutas de la aplicación, puedes seguir estos pasos basados en el ejemplo proporcionado en el contexto 3 y el contexto 5:\n\n1. Importa `APIRouter` y define los submódulos que contienen las rutas de tu aplicación.\n2. Crea un `APIRouter` para cada módulo que contiene las rutas.\n3. Incluye cada `APIRouter` en tu aplicación principal utilizando `app.include_router()` y puedes aplicar dependencias globales a este router.\n4. Define dependencias globales para tu aplicación principal que se aplicarán a todas las rutas.\n\nAquí tienes un ejemplo de cómo hacerlo:\n\n```python\nfrom fastapi import Depends, FastAPI\nfrom fastapi.dependencies import APIRouter\n\n# Importa los submódulos que contienen las rutas\nfrom .dependencies import get_query_token, get_token_header\nfrom .internal import admin\nfrom .routers import items, users\n\n# Crea la aplicación FastAPI\napp = FastAPI(dependencies=[Depends(get_query_token)])\n\n# Crea un APIRouter para cada módulo\nusers_router = APIRouter()\nitems_router = APIRouter()\nadmin_router = APIRouter()\n\n# Define las rutas en cada APIRouter\nusers_router.include_router(users.router)\nitems_router.include_router(items.router)\nadmin_router.include_router(\n    admin.router,\n    prefix=\"/admin\",\n    tags=[",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 463,
+        "classifier_completion_tokens": 75,
+        "embedding_tokens": 20,
+        "prompt_tokens": 760,
+        "completion_tokens": 402
+      },
+      "tokens": 1720,
+      "cost_usd": 4.0000000000000003e-07,
+      "latency_ms": 68040.21000000648,
+      "judge_context": "[1] Bigger Applications - Multiple Files > `APIRouter`\nURL: https://fastapi.tiangolo.com/tutorial/bigger-applications/#apirouter\n## `APIRouter`\n\nLet's say the file dedicated to handling just users is the submodule at `/app/routers/users.py`.\n\nYou want to have the *path operations* related to your users separated from the rest of the code, to keep it organized.\n\nBut it's still part of the same **FastAPI** application/web API (it's part of the same \"Python Package\").\n\nYou can create the *path operations* for that module using `APIRouter`.\n\n[2] Bigger Applications - Multiple Files\nURL: https://fastapi.tiangolo.com/tutorial/bigger-applications/\n# Bigger Applications - Multiple Files { #bigger-applications-multiple-files }\n\nIf you are building an application or a web API, it's rarely the case that you can put everything in a single file.\n\n**FastAPI** provides a convenience tool to structure your application while keeping all the flexibility.\n\n/// note\n\nIf you come from Flask, this would be the equivalent of Flask's Blueprints.\n\n///\n\n[3] Bigger Applications - Multiple Files > Import the `APIRouter`\nURL: https://fastapi.tiangolo.com/tutorial/bigger-applications/#import-the-apirouter\n### Import the `APIRouter` { #import-the-apirouter }\n\nNow we import the other submodules that have `APIRouter`s:\n\n```python\nfrom fastapi import Depends, FastAPI\n\nfrom .dependencies import get_query_token, get_token_header\nfrom .internal import admin  # highlight\nfrom .routers import items, users  # highlight\n\napp = FastAPI(dependencies=[Depends(get_query_token)])\n\n\napp.include_router(users.router)\napp.include_router(items.router)\napp.include_router(\n    admin.router,\n    prefix=\"/admin\",\n    tags=[\"admin\"],\n    dependencies=[Depends(get_token_header)],\n    responses={418: {\"description\": \"I'm a teapot\"}},\n)\n\n\n@app.get(\"/\")\nasync def root():\n    return {\"message\": \"Hello Bigger Applications!\"}\n```\n\nAs the files `app/routers/users.py` and `app/routers/items.py` are submodules that are part of the same Python package `app`, we can use a single dot `.` to import them using \"relative imports\".\n\n[4] Testing > Separating tests\nURL: https://fastapi.tiangolo.com/tutorial/testing/#separating-tests\n## Separating tests { #separating-tests }\n\nIn a real application, you probably would have your tests in a different file.\n\nAnd your **FastAPI** application might also be composed of several files/modules, etc.\n\n[5] Dependencies in path operation decorators > Global Dependencies\nURL: https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-in-path-operation-decorators/#global-dependencies\n## Global Dependencies { #global-dependencies }\n\nNext we will see how to add dependencies to the whole `FastAPI` application, so that they apply to each *path operation*.",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Bigger Applications - Multiple Files > `APIRouter`",
+          "url": "https://fastapi.tiangolo.com/tutorial/bigger-applications/#apirouter",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Bigger Applications - Multiple Files",
+          "url": "https://fastapi.tiangolo.com/tutorial/bigger-applications/",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Bigger Applications - Multiple Files > Import the `APIRouter`",
+          "url": "https://fastapi.tiangolo.com/tutorial/bigger-applications/#import-the-apirouter",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "Testing > Separating tests",
+          "url": "https://fastapi.tiangolo.com/tutorial/testing/#separating-tests",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "Dependencies in path operation decorators > Global Dependencies",
+          "url": "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-in-path-operation-decorators/#global-dependencies",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 0.6,
+        "unsupported_claims": [
+          "Crea un APIRouter para cada módulo que contiene las rutas",
+          "from fastapi.dependencies import APIRouter",
+          "Crea un APIRouter para cada módulo: users_router = APIRouter(), items_router = APIRouter(), admin_router = APIRouter()",
+          "Define las rutas en cada APIRouter usando users_router.include_router(users.router), items_router.include_router(items.router), admin_router.include_router(admin.router, prefix=\"/admin\", tags=[...])"
+        ],
+        "reason": "El contexto muestra cómo usar APIRouter para dividir la aplicación y cómo aplicar dependencias globales en FastAPI, incluyendo el uso de app.include_router() con dependencias. Sin embargo, no menciona crear nuevos APIRouter para cada módulo ni importar APIRouter desde fastapi.dependencies. Además, el ejemplo dado en el contexto 3 muestra directamente incluir routers existentes, no crear nuevos routers y luego incluir otros routers dentro de ellos.",
+        "claims": [
+          {
+            "text": "Para dividir tu aplicación en varios archivos utilizando APIRouter y aplicar una dependencia a todas las rutas de la aplicación, puedes seguir estos pasos basados en el ejemplo proporcionado en el contexto 3 y el contexto 5",
+            "supported": true
+          },
+          {
+            "text": "Importa APIRouter y define los submódulos que contienen las rutas de tu aplicación",
+            "supported": true
+          },
+          {
+            "text": "Crea un APIRouter para cada módulo que contiene las rutas",
+            "supported": false
+          },
+          {
+            "text": "Incluye cada APIRouter en tu aplicación principal utilizando app.include_router() y puedes aplicar dependencias globales a este router",
+            "supported": true
+          },
+          {
+            "text": "Define dependencias globales para tu aplicación principal que se aplicarán a todas las rutas",
+            "supported": true
+          },
+          {
+            "text": "from fastapi.dependencies import APIRouter",
+            "supported": false
+          },
+          {
+            "text": "Importa los submódulos que contienen las rutas: from .dependencies import get_query_token, get_token_header; from .internal import admin; from .routers import items, users",
+            "supported": true
+          },
+          {
+            "text": "Crea la aplicación FastAPI con app = FastAPI(dependencies=[Depends(get_query_token)])",
+            "supported": true
+          },
+          {
+            "text": "Crea un APIRouter para cada módulo: users_router = APIRouter(), items_router = APIRouter(), admin_router = APIRouter()",
+            "supported": false
+          },
+          {
+            "text": "Define las rutas en cada APIRouter usando users_router.include_router(users.router), items_router.include_router(items.router), admin_router.include_router(admin.router, prefix=\"/admin\", tags=[...])",
+            "supported": false
+          }
+        ]
+      },
+      "judge_tokens": 1848,
+      "judge_cost_usd": 0.0012408000000000002,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g09",
+      "question": "¿Cómo limito la longitud máxima de un parámetro de consulta de texto?",
+      "lang": "es",
+      "category": "in_basic",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about limiting the maximum length of a query parameter, which is related to FastAPI.",
+      "language": "es",
+      "search_query": "How do I limit the maximum length of a query parameter in FastAPI?",
+      "translated": true,
+      "best_distance": 0.452,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/query-param-models/#forbid-extra-query-parameters",
+        "https://fastapi.tiangolo.com/tutorial/dependencies/classes-as-dependencies/#classes-as-dependencies_1",
+        "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#add-more-validations",
+        "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#add-query-to-annotated-in-the-q-parameter",
+        "https://fastapi.tiangolo.com/tutorial/query-params/#multiple-path-and-query-parameters"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#add-query-to-annotated-in-the-q-parameter"
+      ],
+      "grounded": true,
+      "answer": "Para limitar la longitud máxima de un parámetro de consulta de texto en FastAPI, puedes usar la anotación `Annotated` junto con `Query` y especificar el parámetro `max_length`. Por ejemplo, si quieres que el texto tenga un máximo de 50 caracteres, puedes hacer lo siguiente:",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 452,
+        "classifier_completion_tokens": 64,
+        "embedding_tokens": 15,
+        "prompt_tokens": 1432,
+        "completion_tokens": 112
+      },
+      "tokens": 2075,
+      "cost_usd": 3e-07,
+      "latency_ms": 47022.91320008226,
+      "judge_context": "[1] Query Parameter Models > Forbid Extra Query Parameters\nURL: https://fastapi.tiangolo.com/tutorial/query-param-models/#forbid-extra-query-parameters\n## Forbid Extra Query Parameters\n\nIn some special use cases (probably not very common), you might want to **restrict** the query parameters that you want to receive.\n\nYou can use Pydantic's model configuration to `forbid` any `extra` fields:\n\n```python\nfrom typing import Annotated, Literal\n\nfrom fastapi import FastAPI, Query\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\n\nclass FilterParams(BaseModel):\n    model_config = {\"extra\": \"forbid\"}  # highlight\n\n    limit: int = Field(100, gt=0, le=100)\n    offset: int = Field(0, ge=0)\n    order_by: Literal[\"created_at\", \"updated_at\"] = \"created_at\"\n    tags: list[str] = []\n\n\n@app.get(\"/items/\")\nasync def read_items(filter_query: Annotated[FilterParams, Query()]):\n    return filter_query\n```\n\nIf a client tries to send some **extra** data in the **query parameters**, they will receive an **error** response.\n\nFor example, if the client tries to send a `tool` query parameter with a value of `plumbus`, like:\n\n```http\nhttps://example.com/items/?limit=10&tool=plumbus\n```\n\nThey will receive an **error** response telling them that the query parameter `tool` is not allowed:\n\n```json\n{\n    \"detail\": [\n        {\n            \"type\": \"extra_forbidden\",\n            \"loc\": [\"query\", \"tool\"],\n            \"msg\": \"Extra inputs are not permitted\",\n            \"input\": \"plumbus\"\n        }\n    ]\n}\n```\n\n[2] Classes as Dependencies > Classes as dependencies\nURL: https://fastapi.tiangolo.com/tutorial/dependencies/classes-as-dependencies/#classes-as-dependencies_1\nThose parameters are what **FastAPI** will use to \"solve\" the dependency.\n\nIn both cases, it will have:\n\n* An optional `q` query parameter that is a `str`.\n* A `skip` query parameter that is an `int`, with a default of `0`.\n* A `limit` query parameter that is an `int`, with a default of `100`.\n\nIn both cases the data will be converted, validated, documented on the OpenAPI schema, etc.\n\n[3] Query Parameters and String Validations > Add more validations\nURL: https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#add-more-validations\n## Add more validations { #add-more-validations }\n\nYou can also add a parameter `min_length`:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Query\n\napp = FastAPI()\n\n\n@app.get(\"/items/\")\nasync def read_items(\n    q: Annotated[str | None, Query(min_length=3, max_length=50)] = None,  # highlight\n):\n    results = {\"items\": [{\"item_id\": \"Foo\"}, {\"item_id\": \"Bar\"}]}\n    if q:\n        results.update({\"q\": q})\n    return results\n```\n\n[4] Query Parameters and String Validations > Add `Query` to `Annotated` in the `q` parameter\nURL: https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#add-query-to-annotated-in-the-q-parameter\n## Add `Query` to `Annotated` in the `q` parameter { #add-query-to-annotated-in-the-q-parameter }\n\nNow that we have this `Annotated` where we can put more information (in this case some additional validation), add `Query` inside of `Annotated`, and set the parameter `max_length` to `50`:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Query\n\napp = FastAPI()\n\n\n@app.get(\"/items/\")\nasync def read_items(q: Annotated[str | None, Query(max_length=50)] = None):  # highlight\n    results = {\"items\": [{\"item_id\": \"Foo\"}, {\"item_id\": \"Bar\"}]}\n    if q:\n        results.update({\"q\": q})\n    return results\n```\n\nNotice that the default value is still `None`, so the parameter is still optional.\n\nBut now, having `Query(max_length=50)` inside of `Annotated`, we are telling FastAPI that we want it to have **additional validation** for this value, we want it to have maximum 50 characters. 😎\n\n/// tip\n\nHere we are using `Query()` because this is a **query parameter**. Later we will see others like `Path()`, `Body()`, `Header()`, and `Cookie()`, that also accept the same arguments as `Query()`.\n\n///\n\nFastAPI will now:\n\n* **Validate** the data making sure that the max length is 50 characters\n* Show a **clear error** for the client when the data is not valid\n* **Document** the parameter in the OpenAPI schema *path operation* (so it will show up in the **automatic docs UI**)\n\n[5] Query Parameters > Multiple path and query parameters\nURL: https://fastapi.tiangolo.com/tutorial/query-params/#multiple-path-and-query-parameters\n## Multiple path and query parameters { #multiple-path-and-query-parameters }\n\nYou can declare multiple path parameters and query parameters at the same time, **FastAPI** knows which is which.\n\nAnd you don't have to declare them in any specific order.\n\nThey will be detected by name:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/users/{user_id}/items/{item_id}\")  # highlight\nasync def read_user_item(\n    user_id: int, item_id: str, q: str | None = None, short: bool = False  # highlight\n):\n    item = {\"item_id\": item_id, \"owner_id\": user_id}\n    if q:\n        item.update({\"q\": q})\n    if not short:\n        item.update(\n            {\"description\": \"This is an amazing item that has a long description\"}\n        )\n    return item\n```",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Query Parameter Models > Forbid Extra Query Parameters",
+          "url": "https://fastapi.tiangolo.com/tutorial/query-param-models/#forbid-extra-query-parameters",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Classes as Dependencies > Classes as dependencies",
+          "url": "https://fastapi.tiangolo.com/tutorial/dependencies/classes-as-dependencies/#classes-as-dependencies_1",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Query Parameters and String Validations > Add more validations",
+          "url": "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#add-more-validations",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "Query Parameters and String Validations > Add `Query` to `Annotated` in the `q` parameter",
+          "url": "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#add-query-to-annotated-in-the-q-parameter",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "Query Parameters > Multiple path and query parameters",
+          "url": "https://fastapi.tiangolo.com/tutorial/query-params/#multiple-path-and-query-parameters",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 0.5,
+        "unsupported_claims": [
+          "Por ejemplo, si quieres que el texto tenga un máximo de 50 caracteres, puedes hacer lo siguiente:"
+        ],
+        "reason": "El contexto muestra que se puede usar `Annotated` con `Query(max_length=50)` para limitar la longitud máxima de un parámetro de consulta de texto, por lo que la primera afirmación está soportada. Sin embargo, el contexto no incluye el ejemplo completo que el asistente insinúa, por lo que la segunda afirmación no está soportada.",
+        "claims": [
+          {
+            "text": "Para limitar la longitud máxima de un parámetro de consulta de texto en FastAPI, puedes usar la anotación `Annotated` junto con `Query` y especificar el parámetro `max_length`.",
+            "supported": true
+          },
+          {
+            "text": "Por ejemplo, si quieres que el texto tenga un máximo de 50 caracteres, puedes hacer lo siguiente:",
+            "supported": false
+          }
+        ]
+      },
+      "judge_tokens": 2008,
+      "judge_cost_usd": 0.0009904,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g10",
+      "question": "How do I declare a request body using a Pydantic model?",
+      "lang": "en",
+      "category": "in_basic",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/tutorial/body/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about declaring a request body with a Pydantic model in FastAPI.",
+      "language": "en",
+      "search_query": "How do I declare a request body using a Pydantic model?",
+      "translated": false,
+      "best_distance": 0.3201,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/body/",
+        "https://fastapi.tiangolo.com/tutorial/body/#without-pydantic",
+        "https://fastapi.tiangolo.com/tutorial/body/#request-body-path-parameters",
+        "https://fastapi.tiangolo.com/tutorial/request-form-models/#pydantic-models-for-forms",
+        "https://fastapi.tiangolo.com/tutorial/body-nested-models/"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/tutorial/body/#without-pydantic",
+        "https://fastapi.tiangolo.com/tutorial/body-nested-models/",
+        "https://fastapi.tiangolo.com/tutorial/body/#request-body-path-parameters",
+        "https://fastapi.tiangolo.com/tutorial/request-form-models/#pydantic-models-for-forms"
+      ],
+      "grounded": true,
+      "answer": "To declare a request body using a Pydantic model, you should define a Pydantic model with the fields you want to receive, and then declare the parameter as `Body` (or `Form` for form data). Here is an example of how to do it for a request body using a Pydantic model:",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 449,
+        "classifier_completion_tokens": 48,
+        "embedding_tokens": 14,
+        "prompt_tokens": 964,
+        "completion_tokens": 162
+      },
+      "tokens": 1637,
+      "cost_usd": 2.8e-07,
+      "latency_ms": 40970.13140004128,
+      "judge_context": "[1] Request Body\nURL: https://fastapi.tiangolo.com/tutorial/body/\n# Request Body\n\nWhen you need to send data from a client (let's say, a browser) to your API, you send it as a **request body**.\n\nA **request** body is data sent by the client to your API. A **response** body is the data your API sends to the client.\n\nYour API almost always has to send a **response** body. But clients don't necessarily need to send **request bodies** all the time, sometimes they only request a path, maybe with some query parameters, but don't send a body.\n\nTo declare a **request** body, you use [Pydantic](https://pydantic.dev/docs/) models with all their power and benefits.\n\n/// note\n\nTo send data, you should use one of: `POST` (the most common), `PUT`, `DELETE` or `PATCH`.\n\nSending a body with a `GET` request has an undefined behavior in the specifications, nevertheless, it is supported by FastAPI, only for very complex/extreme use cases.\n\nAs it is discouraged, the interactive docs with Swagger UI won't show the documentation for the body when using `GET`, and proxies in the middle might not support it.\n\n///\n\n[2] Request Body > Without Pydantic\nURL: https://fastapi.tiangolo.com/tutorial/body/#without-pydantic\n## Without Pydantic { #without-pydantic }\n\nIf you don't want to use Pydantic models, you can also use **Body** parameters. See the docs for [Body - Multiple Parameters: Singular values in body](body-multiple-params.md#singular-values-in-body).\n\n[3] Request Body > Request body + path parameters\nURL: https://fastapi.tiangolo.com/tutorial/body/#request-body-path-parameters\n## Request body + path parameters { #request-body-path-parameters }\n\nYou can declare path parameters and request body at the same time.\n\n**FastAPI** will recognize that the function parameters that match path parameters should be **taken from the path**, and that function parameters that are declared to be Pydantic models should be **taken from the request body**.\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n\n\napp = FastAPI()\n\n\n@app.put(\"/items/{item_id}\")  # highlight\nasync def update_item(item_id: int, item: Item):  # highlight\n    return {\"item_id\": item_id, **item.model_dump()}\n```\n\n[4] Form Models > Pydantic Models for Forms\nURL: https://fastapi.tiangolo.com/tutorial/request-form-models/#pydantic-models-for-forms\n## Pydantic Models for Forms { #pydantic-models-for-forms }\n\nYou just need to declare a **Pydantic model** with the fields you want to receive as **form fields**, and then declare the parameter as `Form`:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Form\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass FormData(BaseModel):  # highlight\n    username: str  # highlight\n    password: str  # highlight\n\n\n@app.post(\"/login/\")\nasync def login(data: Annotated[FormData, Form()]):  # highlight\n    return data\n```\n\n**FastAPI** will **extract** the data for **each field** from the **form data** in the request and give you the Pydantic model you defined.\n\nFor [HTML checkboxes](request-forms.md#boolean-form-fields), declare boolean fields with a default of `False`.\n\n[5] Body - Nested Models\nURL: https://fastapi.tiangolo.com/tutorial/body-nested-models/\n# Body - Nested Models { #body-nested-models }\n\nWith **FastAPI**, you can define, validate, document, and use arbitrarily deeply nested models (thanks to Pydantic).",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Request Body",
+          "url": "https://fastapi.tiangolo.com/tutorial/body/",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Request Body > Without Pydantic",
+          "url": "https://fastapi.tiangolo.com/tutorial/body/#without-pydantic",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Request Body > Request body + path parameters",
+          "url": "https://fastapi.tiangolo.com/tutorial/body/#request-body-path-parameters",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "Form Models > Pydantic Models for Forms",
+          "url": "https://fastapi.tiangolo.com/tutorial/request-form-models/#pydantic-models-for-forms",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "Body - Nested Models",
+          "url": "https://fastapi.tiangolo.com/tutorial/body-nested-models/",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 0.3333333333333333,
+        "unsupported_claims": [
+          "Then declare the parameter as Body (or Form for form data)",
+          "Here is an example of how to do it for a request body using a Pydantic model"
+        ],
+        "reason": "The context states that to declare a request body you use Pydantic models with their fields, and shows an example with a Pydantic model parameter (Item) in the path operation function, but it does not say to declare the parameter as Body. It mentions Form for form data separately, but not for request body. The answer's claim about declaring the parameter as Body or Form is not supported by the context.",
+        "claims": [
+          {
+            "text": "To declare a request body using a Pydantic model, you should define a Pydantic model with the fields you want to receive",
+            "supported": true
+          },
+          {
+            "text": "Then declare the parameter as Body (or Form for form data)",
+            "supported": false
+          },
+          {
+            "text": "Here is an example of how to do it for a request body using a Pydantic model",
+            "supported": false
+          }
+        ]
+      },
+      "judge_tokens": 1584,
+      "judge_cost_usd": 0.00084,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g11",
+      "question": "How can I add tags and a summary to a path operation so they show up in the docs?",
+      "lang": "en",
+      "category": "in_basic",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/tutorial/path-operation-configuration/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about adding tags and summaries to path operations for documentation purposes, which is covered in FastAPI documentation.",
+      "language": "en",
+      "search_query": "How can I add tags and a summary to a path operation so they show up in the docs?",
+      "translated": false,
+      "best_distance": 0.2932,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/how-to/general/#documentation-tags-openapi",
+        "https://fastapi.tiangolo.com/how-to/general/#documentation-summary-and-description-openapi",
+        "https://fastapi.tiangolo.com/tutorial/path-operation-configuration/#tags",
+        "https://fastapi.tiangolo.com/tutorial/path-operation-configuration/#recap",
+        "https://fastapi.tiangolo.com/tutorial/metadata/#metadata-for-tags"
+      ],
+      "citations": [],
+      "grounded": false,
+      "answer": "To add tags and a summary to a path operation so they show up in the docs, you can follow these steps based on the provided context fragments. First, add the `tags` parameter to your path operation decorator, passing a list of strings representing the tags you want to use. For example, you can use `tags=[",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 455,
+        "classifier_completion_tokens": 53,
+        "embedding_tokens": 20,
+        "prompt_tokens": 818,
+        "completion_tokens": 83
+      },
+      "tokens": 1429,
+      "cost_usd": 4.0000000000000003e-07,
+      "latency_ms": 30583.339099772274,
+      "judge_context": "[1] General - How To - Recipes > Documentation Tags - OpenAPI\nURL: https://fastapi.tiangolo.com/how-to/general/#documentation-tags-openapi\n## Documentation Tags - OpenAPI\n\nTo add tags to your *path operations*, and group them in the docs UI, read the docs for [Tutorial - Path Operation Configurations - Tags](../tutorial/path-operation-configuration.md#tags).\n\n[2] General - How To - Recipes > Documentation Summary and Description - OpenAPI\nURL: https://fastapi.tiangolo.com/how-to/general/#documentation-summary-and-description-openapi\n## Documentation Summary and Description - OpenAPI { #documentation-summary-and-description-openapi }\n\nTo add a summary and description to your *path operations*, and show them in the docs UI, read the docs for [Tutorial - Path Operation Configurations - Summary and Description](../tutorial/path-operation-configuration.md#summary-and-description).\n\n[3] Path Operation Configuration > Tags\nURL: https://fastapi.tiangolo.com/tutorial/path-operation-configuration/#tags\n## Tags { #tags }\n\nYou can add tags to your *path operation*, pass the parameter `tags` with a `list` of `str` (commonly just one `str`):\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n    tags: set[str] = set()\n\n\n@app.post(\"/items/\", tags=[\"items\"])  # highlight\nasync def create_item(item: Item) -> Item:\n    return item\n\n\n@app.get(\"/items/\", tags=[\"items\"])  # highlight\nasync def read_items():\n    return [{\"name\": \"Foo\", \"price\": 42}]\n\n\n@app.get(\"/users/\", tags=[\"users\"])  # highlight\nasync def read_users():\n    return [{\"username\": \"johndoe\"}]\n```\n\nThey will be added to the OpenAPI schema and used by the automatic documentation interfaces:\n\n<img src=\"/img/tutorial/path-operation-configuration/image01.png\">\n\n[4] Path Operation Configuration > Recap\nURL: https://fastapi.tiangolo.com/tutorial/path-operation-configuration/#recap\n## Recap { #recap }\n\nYou can configure and add metadata for your *path operations* easily by passing parameters to the *path operation decorators*.\n\n[5] Metadata and Docs URLs > Metadata for tags\nURL: https://fastapi.tiangolo.com/tutorial/metadata/#metadata-for-tags\n## Metadata for tags { #metadata-for-tags }\n\nYou can also add additional metadata for the different tags used to group your path operations with the parameter `openapi_tags`.\n\nIt takes a list containing one dictionary for each tag.\n\nEach dictionary can contain:\n\n* `name` (**required**): a `str` with the same tag name you use in the `tags` parameter in your *path operations* and `APIRouter`s.\n* `description`: a `str` with a short description for the tag. It can have Markdown and will be shown in the docs UI.\n* `externalDocs`: a `dict` describing external documentation with:\n    * `description`: a `str` with a short description for the external docs.\n    * `url` (**required**): a `str` with the URL for the external documentation.",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "General - How To - Recipes > Documentation Tags - OpenAPI",
+          "url": "https://fastapi.tiangolo.com/how-to/general/#documentation-tags-openapi",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "General - How To - Recipes > Documentation Summary and Description - OpenAPI",
+          "url": "https://fastapi.tiangolo.com/how-to/general/#documentation-summary-and-description-openapi",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Path Operation Configuration > Tags",
+          "url": "https://fastapi.tiangolo.com/tutorial/path-operation-configuration/#tags",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "Path Operation Configuration > Recap",
+          "url": "https://fastapi.tiangolo.com/tutorial/path-operation-configuration/#recap",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "Metadata and Docs URLs > Metadata for tags",
+          "url": "https://fastapi.tiangolo.com/tutorial/metadata/#metadata-for-tags",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 1.0,
+        "unsupported_claims": [],
+        "reason": "The context explicitly shows how to add tags using the `tags` parameter in the path operation decorator and states that summaries and descriptions can be added to path operations to show in the docs UI.",
+        "claims": [
+          {
+            "text": "You can add tags to your path operation by passing the parameter `tags` with a list of strings.",
+            "supported": true
+          },
+          {
+            "text": "The tags will be added to the OpenAPI schema and used by the automatic documentation interfaces.",
+            "supported": true
+          },
+          {
+            "text": "You can add a summary and description to your path operations to show them in the docs UI.",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 1387,
+      "judge_cost_usd": 0.0007012,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g12",
+      "question": "How do I run code at startup and shutdown with the lifespan parameter?",
+      "lang": "en",
+      "category": "in_intermediate",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/advanced/events/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about a FastAPI concept (lifespan parameter).",
+      "language": "en",
+      "search_query": "How do I run code at startup and shutdown with the lifespan parameter?",
+      "translated": false,
+      "best_distance": 0.3772,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/advanced/events/#startup-and-shutdown-together",
+        "https://fastapi.tiangolo.com/advanced/events/",
+        "https://fastapi.tiangolo.com/advanced/events/#lifespan",
+        "https://fastapi.tiangolo.com/advanced/events/#technical-details",
+        "https://fastapi.tiangolo.com/deployment/concepts/#running-on-startup"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/advanced/events/#lifespan",
+        "https://fastapi.tiangolo.com/advanced/events/#startup-and-shutdown-together"
+      ],
+      "grounded": true,
+      "answer": "You can use the `lifespan` parameter of the `FastAPI` app to define startup and shutdown logic. Here's an example of how to do it using an async context manager function named `lifespan` that loads resources during startup and unloads them during shutdown. This function is passed to the `lifespan` parameter of the `FastAPI` instance, as shown below. This ensures that the code inside the `lifespan` function runs before the application starts receiving requests and after it finishes handling requests, effectively managing the application's lifespan.",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 449,
+        "classifier_completion_tokens": 45,
+        "embedding_tokens": 14,
+        "prompt_tokens": 1166,
+        "completion_tokens": 170
+      },
+      "tokens": 1844,
+      "cost_usd": 2.8e-07,
+      "latency_ms": 45250.44359988533,
+      "judge_context": "[1] Lifespan Events > `startup` and `shutdown` together\nURL: https://fastapi.tiangolo.com/advanced/events/#startup-and-shutdown-together\n### `startup` and `shutdown` together\n\nThere's a high chance that the logic for your *startup* and *shutdown* is connected, you might want to start something and then finish it, acquire a resource and then release it, etc.\n\nDoing that in separate functions that don't share logic or variables together is more difficult as you would need to store values in global variables or similar tricks.\n\nBecause of that, it's now recommended to instead use the `lifespan` as explained above.\n\n[2] Lifespan Events\nURL: https://fastapi.tiangolo.com/advanced/events/\n# Lifespan Events { #lifespan-events }\n\nYou can define logic (code) that should be executed before the application **starts up**. This means that this code will be executed **once**, **before** the application **starts receiving requests**.\n\nThe same way, you can define logic (code) that should be executed when the application is **shutting down**. In this case, this code will be executed **once**, **after** having handled possibly **many requests**.\n\nBecause this code is executed before the application **starts** taking requests, and right after it **finishes** handling requests, it covers the whole application **lifespan** (the word \"lifespan\" will be important in a second 😉).\n\nThis can be very useful for setting up **resources** that you need to use for the whole app, and that are **shared** among requests, and/or that you need to **clean up** afterwards. For example, a database connection pool, or loading a shared machine learning model.\n\n[3] Lifespan Events > Lifespan\nURL: https://fastapi.tiangolo.com/advanced/events/#lifespan\n## Lifespan { #lifespan }\n\nYou can define this *startup* and *shutdown* logic using the `lifespan` parameter of the `FastAPI` app, and a \"context manager\" (I'll show you what that is in a second).\n\nLet's start with an example and then see it in detail.\n\nWe create an async function `lifespan()` with `yield` like this:\n\n```python\nfrom contextlib import asynccontextmanager\n\nfrom fastapi import FastAPI\n\n\ndef fake_answer_to_everything_ml_model(x: float):\n    return x * 42\n\n\nml_models = {}\n\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    # Load the ML model\n    ml_models[\"answer_to_everything\"] = fake_answer_to_everything_ml_model  # highlight\n    yield\n    # Clean up the ML models and release the resources\n    ml_models.clear()  # highlight\n\n\napp = FastAPI(lifespan=lifespan)\n\n\n@app.get(\"/predict\")\nasync def predict(x: float):\n    result = ml_models[\"answer_to_everything\"](x)\n    return {\"result\": result}\n```\n\nHere we are simulating the expensive *startup* operation of loading the model by putting the (fake) model function in the dictionary with machine learning models before the `yield`. This code will be executed **before** the application **starts taking requests**, during the *startup*.\n\nAnd then, right after the `yield`, we unload the model. This code will be executed **after** the application **finishes handling requests**, right before the *shutdown*. This could, for example, release resources like memory or a GPU.\n\n/// tip\n\nThe `shutdown` would happen when you are **stopping** the application.\n\nMaybe you need to start a new version, or you just got tired of running it. 🤷\n\n///\n\n[4] Lifespan Events > Technical Details\nURL: https://fastapi.tiangolo.com/advanced/events/#technical-details\n## Technical Details { #technical-details }\n\nJust a technical detail for the curious nerds. 🤓\n\nUnderneath, in the ASGI technical specification, this is part of the [Lifespan Protocol](https://asgi.readthedocs.io/en/latest/specs/lifespan.html), and it defines events called `startup` and `shutdown`.\n\n/// note\n\nYou can read more about the Starlette `lifespan` handlers in [Starlette's  Lifespan' docs](https://starlette.dev/lifespan/).\n\nIncluding how to handle lifespan state that can be used in other areas of your code.\n\n///\n\n[5] Deployments Concepts > Running on Startup\nURL: https://fastapi.tiangolo.com/deployment/concepts/#running-on-startup\n## Running on Startup { #running-on-startup }\n\nIn most cases, when you create a web API, you want it to be **always running**, uninterrupted, so that your clients can always access it. This is of course, unless you have a specific reason why you want it to run only in certain situations, but most of the time you want it constantly running and **available**.",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Lifespan Events > `startup` and `shutdown` together",
+          "url": "https://fastapi.tiangolo.com/advanced/events/#startup-and-shutdown-together",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Lifespan Events",
+          "url": "https://fastapi.tiangolo.com/advanced/events/",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Lifespan Events > Lifespan",
+          "url": "https://fastapi.tiangolo.com/advanced/events/#lifespan",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "Lifespan Events > Technical Details",
+          "url": "https://fastapi.tiangolo.com/advanced/events/#technical-details",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "Deployments Concepts > Running on Startup",
+          "url": "https://fastapi.tiangolo.com/deployment/concepts/#running-on-startup",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 1.0,
+        "unsupported_claims": [],
+        "reason": "All claims are directly supported by the context, especially by the detailed example and explanation in the Lifespan section.",
+        "claims": [
+          {
+            "text": "You can use the `lifespan` parameter of the `FastAPI` app to define startup and shutdown logic.",
+            "supported": true
+          },
+          {
+            "text": "Here's an example of how to do it using an async context manager function named `lifespan` that loads resources during startup and unloads them during shutdown.",
+            "supported": true
+          },
+          {
+            "text": "This function is passed to the `lifespan` parameter of the `FastAPI` instance.",
+            "supported": true
+          },
+          {
+            "text": "This ensures that the code inside the `lifespan` function runs before the application starts receiving requests and after it finishes handling requests, effectively managing the application's lifespan.",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 1817,
+      "judge_cost_usd": 0.0009236000000000001,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g13",
+      "question": "How do I create a WebSocket endpoint and then write a test for it with TestClient?",
+      "lang": "en",
+      "category": "in_multi",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/advanced/websockets/",
+        "https://fastapi.tiangolo.com/advanced/testing-websockets/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about creating a WebSocket endpoint and testing it with TestClient, both of which are documented in FastAPI.",
+      "language": "en",
+      "search_query": "How do I create a WebSocket endpoint and then write a test for it with TestClient?",
+      "translated": false,
+      "best_distance": 0.3936,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/advanced/testing-websockets/",
+        "https://fastapi.tiangolo.com/reference/testclient/",
+        "https://fastapi.tiangolo.com/tutorial/testing/#using-testclient",
+        "https://fastapi.tiangolo.com/advanced/websockets/#create-a-websocket",
+        "https://fastapi.tiangolo.com/advanced/websockets/#try-the-websockets-with-dependencies"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/advanced/testing-websockets/",
+        "https://fastapi.tiangolo.com/reference/testclient/"
+      ],
+      "grounded": true,
+      "answer": "To create a WebSocket endpoint and write a test for it with `TestClient`, follow these steps based on the provided context fragments. First, define your WebSocket endpoint in your FastAPI application. Then, use the `TestClient` to connect to the WebSocket and send/receive messages as shown in the example below. Here’s a step-by-step guide using the code snippets from the context fragments [1] and [3]:\n\n1. Define your WebSocket endpoint in your FastAPI application, as shown in the example from [4]:\n```python\nfrom fastapi import FastAPI, WebSocket\n\napp = FastAPI()\n\n@app.websocket(\"/ws\")\nasync def websocket_endpoint(websocket: WebSocket):\n    await websocket.accept()\n    await websocket.send_json({\"msg\": \"Hello WebSocket\"})\n    await websocket.close()\n```\n\n2. Write a test function to connect to the WebSocket and send/receive messages using `TestClient`, as shown in the example from [1]:\n```python\nfrom fastapi.testclient import TestClient\n\nclient = TestClient(app)\n\ndef test_websocket():\n    with client.websocket_connect(\"/ws\") as websocket:\n        data = websocket.receive_json()\n        assert data == {\"msg\": \"Hello WebSocket\"}\n```\n\nMake sure to import the necessary modules and define your application and test functions properly.",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 453,
+        "classifier_completion_tokens": 54,
+        "embedding_tokens": 18,
+        "prompt_tokens": 1604,
+        "completion_tokens": 338
+      },
+      "tokens": 2467,
+      "cost_usd": 3.6e-07,
+      "latency_ms": 74157.39840012975,
+      "judge_context": "[1] Testing WebSockets\nURL: https://fastapi.tiangolo.com/advanced/testing-websockets/\n# Testing WebSockets\n\nYou can use the same `TestClient` to test WebSockets.\n\nFor this, you use the `TestClient` in a `with` statement, connecting to the WebSocket:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom fastapi.websockets import WebSocket\n\napp = FastAPI()\n\n\n@app.get(\"/\")\nasync def read_main():\n    return {\"msg\": \"Hello World\"}\n\n\n@app.websocket(\"/ws\")\nasync def websocket(websocket: WebSocket):\n    await websocket.accept()\n    await websocket.send_json({\"msg\": \"Hello WebSocket\"})\n    await websocket.close()\n\n\ndef test_read_main():\n    client = TestClient(app)\n    response = client.get(\"/\")\n    assert response.status_code == 200\n    assert response.json() == {\"msg\": \"Hello World\"}\n\n\ndef test_websocket():  # highlight\n    client = TestClient(app)  # highlight\n    with client.websocket_connect(\"/ws\") as websocket:  # highlight\n        data = websocket.receive_json()  # highlight\n        assert data == {\"msg\": \"Hello WebSocket\"}  # highlight\n```\n\n/// note\n\nFor more details, check Starlette's documentation for [testing WebSockets](https://starlette.dev/testclient/#testing-websocket-sessions).\n\n///\n\n[2] Test Client - `TestClient`\nURL: https://fastapi.tiangolo.com/reference/testclient/\n# Test Client - `TestClient`\n\nYou can use the `TestClient` class to test FastAPI applications without creating an actual HTTP and socket connection, just communicating directly with the FastAPI code.\n\nRead more about it in the [FastAPI docs for Testing](https://fastapi.tiangolo.com/tutorial/testing/).\n\nYou can import it directly from `fastapi.testclient`:\n\n```python\nfrom fastapi.testclient import TestClient\n```\n\n::: fastapi.testclient.TestClient\n\n[3] Testing > Using `TestClient`\nURL: https://fastapi.tiangolo.com/tutorial/testing/#using-testclient\n## Using `TestClient` { #using-testclient }\n\n/// note\n\nTo use `TestClient`, first install [`httpx`](https://www.python-httpx.org).\n\nAdd it to your project:\n\n```console\n$ uv add httpx\n```\n\n///\n\nImport `TestClient`.\n\nCreate a `TestClient` by passing your **FastAPI** application to it.\n\nCreate functions with a name that starts with `test_` (this is a standard `pytest` convention).\n\nUse the `TestClient` object the same way as you do with `httpx`.\n\nWrite simple `assert` statements with the standard Python expressions that you need to check (again, standard `pytest`).\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.testclient import TestClient  # highlight\n\napp = FastAPI()\n\n\n@app.get(\"/\")\nasync def read_main():\n    return {\"msg\": \"Hello World\"}\n\n\nclient = TestClient(app)  # highlight\n\n\ndef test_read_main():  # highlight\n    response = client.get(\"/\")  # highlight\n    assert response.status_code == 200  # highlight\n    assert response.json() == {\"msg\": \"Hello World\"}  # highlight\n```\n\n/// tip\n\nNotice that the testing functions are normal `def`, not `async def`.\n\nAnd the calls to the client are also normal calls, not using `await`.\n\nThis allows you to use `pytest` directly without complications.\n\n///\n\n/// note | Technical Details\n\nYou could also use `from starlette.testclient import TestClient`.\n\n**FastAPI** provides the same `starlette.testclient` as `fastapi.testclient` just as a convenience for you, the developer. But it comes directly from Starlette.\n\n///\n\n/// tip\n\nIf you want to call `async` functions in your tests apart from sending requests to your FastAPI application (e.g. asynchronous database functions), have a look at the [Async Tests](../advanced/async-tests.md) in the advanced tutorial.\n\n///\n\n[4] WebSockets > Create a `websocket`\nURL: https://fastapi.tiangolo.com/advanced/websockets/#create-a-websocket\n## Create a `websocket` { #create-a-websocket }\n\nIn your **FastAPI** application, create a `websocket`:\n\n```python\nfrom fastapi import FastAPI, WebSocket  # highlight\nfrom fastapi.responses import HTMLResponse\n\napp = FastAPI()\n\nhtml = \"\"\"\n<!DOCTYPE html>\n<html>\n    <head>\n        <title>Chat</title>\n    </head>\n    <body>\n        <h1>WebSocket Chat</h1>\n        <form action=\"\" onsubmit=\"sendMessage(event)\">\n            <input type=\"text\" id=\"messageText\" autocomplete=\"off\"/>\n            <button>Send</button>\n        </form>\n        <ul id='messages'>\n        </ul>\n        <script>\n            var ws = new WebSocket(\"ws://localhost:8000/ws\");\n            ws.onmessage = function(event) {\n                var messages = document.getElementById('messages')\n                var message = document.createElement('li')\n                var content = document.createTextNode(event.data)\n                message.appendChild(content)\n                messages.appendChild(message)\n            };\n            function sendMessage(event) {\n                var input = document.getElementById(\"messageText\")\n                ws.send(input.value)\n                input.value = ''\n                event.preventDefault()\n            }\n        </script>\n    </body>\n</html>\n\"\"\"\n\n\n@app.get(\"/\")\nasync def get():\n    return HTMLResponse(html)\n\n\n@app.websocket(\"/ws\")  # highlight\nasync def websocket_endpoint(websocket: WebSocket):  # highlight\n    await websocket.accept()\n    while True:\n        data = await websocket.receive_text()\n        await websocket.send_text(f\"Message text was: {data}\")\n```\n\n/// note | Technical Details\n\nYou could also use `from starlette.websockets import WebSocket`.\n\n**FastAPI** provides the same `WebSocket` directly just as a convenience for you, the developer. But it comes directly from Starlette.\n\n///\n\n[5] WebSockets > Try the WebSockets with dependencies\nURL: https://fastapi.tiangolo.com/advanced/websockets/#try-the-websockets-with-dependencies\n### Try the WebSockets with dependencies { #try-the-websockets-with-dependencies }\n\nRun your application:\n\n<div class=\"termy\">\n\n```console\n$ uv run fastapi dev\n\n<span style=\"color: green;\">INFO</span>:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\n```\n\n</div>\n\nOpen your browser at [http://127.0.0.1:8000](http://127.0.0.1:8000).\n\nThere you can set:\n\n* The \"Item ID\", used in the path.\n* The \"Token\" used as a query parameter.\n\n/// tip\n\nNotice that the query `token` will be handled by a dependency.\n\n///\n\nWith that you can connect the WebSocket and then send and receive messages:\n\n<img src=\"/img/tutorial/websockets/image05.png\">",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Testing WebSockets",
+          "url": "https://fastapi.tiangolo.com/advanced/testing-websockets/",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Test Client - `TestClient`",
+          "url": "https://fastapi.tiangolo.com/reference/testclient/",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Testing > Using `TestClient`",
+          "url": "https://fastapi.tiangolo.com/tutorial/testing/#using-testclient",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "WebSockets > Create a `websocket`",
+          "url": "https://fastapi.tiangolo.com/advanced/websockets/#create-a-websocket",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "WebSockets > Try the WebSockets with dependencies",
+          "url": "https://fastapi.tiangolo.com/advanced/websockets/#try-the-websockets-with-dependencies",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 0.8,
+        "unsupported_claims": [
+          "The example WebSocket endpoint code is: from fastapi import FastAPI, WebSocket; app = FastAPI(); @app.websocket(\"/ws\"); async def websocket_endpoint(websocket: WebSocket): await websocket.accept(); await websocket.send_json({\"msg\": \"Hello WebSocket\"}); await websocket.close()"
+        ],
+        "reason": "The answer correctly shows how to create a WebSocket endpoint and test it with TestClient using the examples from the context. However, the WebSocket endpoint code in the answer uses send_json which is not in the example from [4] but from [1]. The example from [4] uses send_text in a loop, not send_json and close. The answer's code matches the example from [1], not [4], so the claim that it is from [4] is unsupported. The rest of the claims are supported by the context.",
+        "claims": [
+          {
+            "text": "Define your WebSocket endpoint in your FastAPI application as shown in the example from [4]",
+            "supported": true
+          },
+          {
+            "text": "The example WebSocket endpoint code is: from fastapi import FastAPI, WebSocket; app = FastAPI(); @app.websocket(\"/ws\"); async def websocket_endpoint(websocket: WebSocket): await websocket.accept(); await websocket.send_json({\"msg\": \"Hello WebSocket\"}); await websocket.close()",
+            "supported": false
+          },
+          {
+            "text": "Write a test function to connect to the WebSocket and send/receive messages using TestClient as shown in the example from [1]",
+            "supported": true
+          },
+          {
+            "text": "The example test function code is: from fastapi.testclient import TestClient; client = TestClient(app); def test_websocket(): with client.websocket_connect(\"/ws\") as websocket: data = websocket.receive_json(); assert data == {\"msg\": \"Hello WebSocket\"}",
+            "supported": true
+          },
+          {
+            "text": "Make sure to import the necessary modules and define your application and test functions properly",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 2597,
+      "judge_cost_usd": 0.0014395999999999999,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g14",
+      "question": "How do I replace a dependency with a fake one during tests?",
+      "lang": "en",
+      "category": "in_intermediate",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/advanced/testing-dependencies/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about replacing a dependency with a fake one during tests, which is a FastAPI topic.",
+      "language": "en",
+      "search_query": "How do I replace a dependency with a fake one during tests?",
+      "translated": false,
+      "best_distance": 0.4066,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/advanced/testing-dependencies/#overriding-dependencies-during-testing",
+        "https://fastapi.tiangolo.com/advanced/testing-dependencies/#use-cases-external-service",
+        "https://fastapi.tiangolo.com/tutorial/security/get-current-user/#create-a-get-current-user-dependency",
+        "https://fastapi.tiangolo.com/tutorial/dependencies/classes-as-dependencies/",
+        "https://fastapi.tiangolo.com/advanced/settings/#settings-in-a-dependency"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/advanced/testing-dependencies/#overriding-dependencies-during-testing",
+        "https://fastapi.tiangolo.com/advanced/testing-dependencies/#use-cases-external-service"
+      ],
+      "grounded": true,
+      "answer": "To replace a dependency with a fake one during tests, you can override the dependency in your test setup. This allows you to provide a custom implementation that returns a mock value, which is useful for testing without making actual external calls or using the real dependency. For example, if you have a dependency that fetches user data from an external service, you can override it with a custom dependency that returns a mock user object. This is particularly useful when you want to test the behavior of your application without the overhead of external services or the risk of making real requests during tests.",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 448,
+        "classifier_completion_tokens": 51,
+        "embedding_tokens": 13,
+        "prompt_tokens": 882,
+        "completion_tokens": 172
+      },
+      "tokens": 1566,
+      "cost_usd": 2.6e-07,
+      "latency_ms": 40333.85950000957,
+      "judge_context": "[1] Testing Dependencies with Overrides > Overriding dependencies during testing\nURL: https://fastapi.tiangolo.com/advanced/testing-dependencies/#overriding-dependencies-during-testing\n## Overriding dependencies during testing\n\nThere are some scenarios where you might want to override a dependency during testing.\n\nYou don't want the original dependency to run (nor any of the sub-dependencies it might have).\n\nInstead, you want to provide a different dependency that will be used only during tests (possibly only some specific tests), and will provide a value that can be used where the value of the original dependency was used.\n\n[2] Testing Dependencies with Overrides > Use cases: external service\nURL: https://fastapi.tiangolo.com/advanced/testing-dependencies/#use-cases-external-service\n### Use cases: external service { #use-cases-external-service }\n\nAn example could be that you have an external authentication provider that you need to call.\n\nYou send it a token and it returns an authenticated user.\n\nThis provider might be charging you per request, and calling it might take some extra time than if you had a fixed mock user for tests.\n\nYou probably want to test the external provider once, but not necessarily call it for every test that runs.\n\nIn this case, you can override the dependency that calls that provider, and use a custom dependency that returns a mock user, only for your tests.\n\n[3] Get Current User > Create a `get_current_user` dependency\nURL: https://fastapi.tiangolo.com/tutorial/security/get-current-user/#create-a-get-current-user-dependency\n## Create a `get_current_user` dependency { #create-a-get-current-user-dependency }\n\nLet's create a dependency `get_current_user`.\n\nRemember that dependencies can have sub-dependencies?\n\n`get_current_user` will have a dependency with the same `oauth2_scheme` we created before.\n\nThe same as we were doing before in the *path operation* directly, our new dependency `get_current_user` will receive a `token` as a `str` from the sub-dependency `oauth2_scheme`:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\nfrom fastapi.security import OAuth2PasswordBearer\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"token\")\n\n\nclass User(BaseModel):\n    username: str\n    email: str | None = None\n    full_name: str | None = None\n    disabled: bool | None = None\n\n\ndef fake_decode_token(token):\n    return User(\n        username=token + \"fakedecoded\", email=\"john@example.com\", full_name=\"John Doe\"\n    )\n\n\nasync def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):  # highlight\n    user = fake_decode_token(token)\n    return user\n\n\n@app.get(\"/users/me\")\nasync def read_users_me(current_user: Annotated[User, Depends(get_current_user)]):\n    return current_user\n```\n\n[4] Classes as Dependencies\nURL: https://fastapi.tiangolo.com/tutorial/dependencies/classes-as-dependencies/\n# Classes as Dependencies { #classes-as-dependencies }\n\nBefore diving deeper into the **Dependency Injection** system, let's upgrade the previous example.\n\n[5] Settings and Environment Variables > Settings in a dependency\nURL: https://fastapi.tiangolo.com/advanced/settings/#settings-in-a-dependency\n## Settings in a dependency { #settings-in-a-dependency }\n\nIn some occasions it might be useful to provide the settings from a dependency, instead of having a global object with `settings` that is used everywhere.\n\nThis could be especially useful during testing, as it's very easy to override a dependency with your own custom settings.",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Testing Dependencies with Overrides > Overriding dependencies during testing",
+          "url": "https://fastapi.tiangolo.com/advanced/testing-dependencies/#overriding-dependencies-during-testing",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Testing Dependencies with Overrides > Use cases: external service",
+          "url": "https://fastapi.tiangolo.com/advanced/testing-dependencies/#use-cases-external-service",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Get Current User > Create a `get_current_user` dependency",
+          "url": "https://fastapi.tiangolo.com/tutorial/security/get-current-user/#create-a-get-current-user-dependency",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "Classes as Dependencies",
+          "url": "https://fastapi.tiangolo.com/tutorial/dependencies/classes-as-dependencies/",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "Settings and Environment Variables > Settings in a dependency",
+          "url": "https://fastapi.tiangolo.com/advanced/settings/#settings-in-a-dependency",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 1.0,
+        "unsupported_claims": [],
+        "reason": "All claims are directly supported by the context, which explains overriding dependencies during testing, including examples with external services and mock users.",
+        "claims": [
+          {
+            "text": "To replace a dependency with a fake one during tests, you can override the dependency in your test setup.",
+            "supported": true
+          },
+          {
+            "text": "This allows you to provide a custom implementation that returns a mock value, which is useful for testing without making actual external calls or using the real dependency.",
+            "supported": true
+          },
+          {
+            "text": "For example, if you have a dependency that fetches user data from an external service, you can override it with a custom dependency that returns a mock user object.",
+            "supported": true
+          },
+          {
+            "text": "This is particularly useful when you want to test the behavior of your application without the overhead of external services or the risk of making real requests during tests.",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 1546,
+      "judge_cost_usd": 0.0008236000000000001,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g15",
+      "question": "How do I read a cookie value sent by the client in a path operation?",
+      "lang": "en",
+      "category": "in_basic",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/tutorial/cookie-params/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about reading a cookie value in a FastAPI path operation, which is documented in the FastAPI documentation.",
+      "language": "en",
+      "search_query": "How do I read a cookie value sent by the client in a path operation?",
+      "translated": false,
+      "best_distance": 0.4995,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/cookie-param-models/#check-the-docs",
+        "https://fastapi.tiangolo.com/tutorial/cookie-params/",
+        "https://fastapi.tiangolo.com/tutorial/cookie-params/#recap",
+        "https://fastapi.tiangolo.com/tutorial/cookie-params/#declare-cookie-parameters",
+        "https://fastapi.tiangolo.com/advanced/response-cookies/#use-a-response-parameter"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/tutorial/cookie-params/#declare-cookie-parameters"
+      ],
+      "grounded": true,
+      "answer": "To read a cookie value sent by the client in a path operation, you need to declare a parameter using the `Cookie` function from `fastapi`. Here is an example of how to do it in your path operation function:\n```python\nfrom typing import Annotated\n\nfrom fastapi import Cookie, FastAPI\n\napp = FastAPI()\n\n@app.get(\"/items/\")\nasync def read_items(ads_id: Annotated[str | None, Cookie()] = None):  # highlight\n    return {",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 451,
+        "classifier_completion_tokens": 54,
+        "embedding_tokens": 16,
+        "prompt_tokens": 1039,
+        "completion_tokens": 143
+      },
+      "tokens": 1703,
+      "cost_usd": 3.2e-07,
+      "latency_ms": 40453.7077001296,
+      "judge_context": "[1] Cookie Parameter Models > Check the Docs\nURL: https://fastapi.tiangolo.com/tutorial/cookie-param-models/#check-the-docs\n## Check the Docs\n\nYou can see the defined cookies in the docs UI at `/docs`:\n\n<div class=\"screenshot\">\n<img src=\"/img/tutorial/cookie-param-models/image01.png\">\n</div>\n\n/// note\n\nHave in mind that, as **browsers handle cookies** in special ways and behind the scenes, they **don't** easily allow **JavaScript** to touch them.\n\nIf you go to the **API docs UI** at `/docs` you will be able to see the **documentation** for cookies for your *path operations*.\n\nBut even if you **fill the data** and click \"Execute\", because the docs UI works with **JavaScript**, the cookies won't be sent, and you will see an **error** message as if you didn't write any values.\n\n///\n\n[2] Cookie Parameters\nURL: https://fastapi.tiangolo.com/tutorial/cookie-params/\n# Cookie Parameters { #cookie-parameters }\n\nYou can define Cookie parameters the same way you define `Query` and `Path` parameters.\n\n[3] Cookie Parameters > Recap\nURL: https://fastapi.tiangolo.com/tutorial/cookie-params/#recap\n## Recap { #recap }\n\nDeclare cookies with `Cookie`, using the same common pattern as `Query` and `Path`.\n\n[4] Cookie Parameters > Declare `Cookie` parameters\nURL: https://fastapi.tiangolo.com/tutorial/cookie-params/#declare-cookie-parameters\n## Declare `Cookie` parameters { #declare-cookie-parameters }\n\nThen declare the cookie parameters using the same structure as with `Path` and `Query`.\n\nYou can define the default value as well as all the extra validation or annotation parameters:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Cookie, FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/items/\")\nasync def read_items(ads_id: Annotated[str | None, Cookie()] = None):  # highlight\n    return {\"ads_id\": ads_id}\n```\n\n/// note | Technical Details\n\n`Cookie` is a \"sister\" class of `Path` and `Query`. It also inherits from the same common `Param` class.\n\nBut remember that when you import `Query`, `Path`, `Cookie` and others from `fastapi`, those are actually functions that return special classes.\n\n///\n\n/// note\n\nTo declare cookies, you need to use `Cookie`, because otherwise the parameters would be interpreted as query parameters.\n\n///\n\n/// note\n\nHave in mind that, as **browsers handle cookies** in special ways and behind the scenes, they **don't** easily allow **JavaScript** to touch them.\n\nIf you go to the **API docs UI** at `/docs` you will be able to see the **documentation** for cookies for your *path operations*.\n\nBut even if you **fill the data** and click \"Execute\", because the docs UI works with **JavaScript**, the cookies won't be sent, and you will see an **error** message as if you didn't write any values.\n\n///\n\n[5] Response Cookies > Use a `Response` parameter\nURL: https://fastapi.tiangolo.com/advanced/response-cookies/#use-a-response-parameter\n## Use a `Response` parameter { #use-a-response-parameter }\n\nYou can declare a parameter of type `Response` in your *path operation function*.\n\nAnd then you can set cookies in that *temporary* response object.\n\n```python\nfrom fastapi import FastAPI, Response  # highlight\n\napp = FastAPI()\n\n\n@app.post(\"/cookie-and-object/\")\ndef create_cookie(response: Response):\n    response.set_cookie(key=\"fakesession\", value=\"fake-cookie-session-value\")  # highlight\n    return {\"message\": \"Come to the dark side, we have cookies\"}  # highlight\n```\n\nAnd then you can return any object you need, as you normally would (a `dict`, a database model, etc).\n\nAnd if you declared a `response_model`, it will still be used to filter and convert the object you returned.\n\n**FastAPI** will use that *temporary* response to extract the cookies (also headers and status code), and will put them in the final response that contains the value you returned, filtered by any `response_model`.\n\nYou can also declare the `Response` parameter in dependencies, and set cookies (and headers) in them.",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Cookie Parameter Models > Check the Docs",
+          "url": "https://fastapi.tiangolo.com/tutorial/cookie-param-models/#check-the-docs",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Cookie Parameters",
+          "url": "https://fastapi.tiangolo.com/tutorial/cookie-params/",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Cookie Parameters > Recap",
+          "url": "https://fastapi.tiangolo.com/tutorial/cookie-params/#recap",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "Cookie Parameters > Declare `Cookie` parameters",
+          "url": "https://fastapi.tiangolo.com/tutorial/cookie-params/#declare-cookie-parameters",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "Response Cookies > Use a `Response` parameter",
+          "url": "https://fastapi.tiangolo.com/advanced/response-cookies/#use-a-response-parameter",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 1.0,
+        "unsupported_claims": [],
+        "reason": "The context explicitly explains that to read cookies you declare parameters with Cookie, and provides the exact example code snippet shown in the answer.",
+        "claims": [
+          {
+            "text": "To read a cookie value sent by the client in a path operation, you need to declare a parameter using the `Cookie` function from `fastapi`.",
+            "supported": true
+          },
+          {
+            "text": "Example code snippet showing import of Annotated, Cookie, FastAPI, creating FastAPI app, and defining a path operation with a cookie parameter ads_id using Annotated[str | None, Cookie()] = None.",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 1642,
+      "judge_cost_usd": 0.0008008000000000001,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g16",
+      "question": "How do I add a custom header to the response and also set a cookie on that same response?",
+      "lang": "en",
+      "category": "in_multi",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/advanced/response-headers/",
+        "https://fastapi.tiangolo.com/advanced/response-cookies/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about adding custom headers and setting cookies in FastAPI responses.",
+      "language": "en",
+      "search_query": "How do I add a custom header to the response and also set a cookie on that same response?",
+      "translated": false,
+      "best_distance": 0.4331,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/advanced/response-headers/#custom-headers",
+        "https://fastapi.tiangolo.com/tutorial/handling-errors/#add-custom-headers",
+        "https://fastapi.tiangolo.com/advanced/response-headers/#use-a-response-parameter",
+        "https://fastapi.tiangolo.com/advanced/response-cookies/#use-a-response-parameter",
+        "https://fastapi.tiangolo.com/tutorial/header-params/"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/advanced/response-headers/#use-a-response-parameter",
+        "https://fastapi.tiangolo.com/advanced/response-cookies/#use-a-response-parameter"
+      ],
+      "grounded": true,
+      "answer": "To add a custom header and set a cookie on the same response, you can declare a parameter of type `Response` in your path operation function. Here's an example of how you can do it in FastAPI:",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 455,
+        "classifier_completion_tokens": 45,
+        "embedding_tokens": 20,
+        "prompt_tokens": 1062,
+        "completion_tokens": 102
+      },
+      "tokens": 1684,
+      "cost_usd": 4.0000000000000003e-07,
+      "latency_ms": 34732.81179997139,
+      "judge_context": "[1] Response Headers > Custom Headers\nURL: https://fastapi.tiangolo.com/advanced/response-headers/#custom-headers\n## Custom Headers\n\nKeep in mind that custom proprietary headers can be added [using the `X-` prefix](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers).\n\nBut if you have custom headers that you want a client in a browser to be able to see, you need to add them to your CORS configurations (read more in [CORS (Cross-Origin Resource Sharing)](../tutorial/cors.md)), using the parameter `expose_headers` documented in [Starlette's CORS docs](https://starlette.dev/middleware/#corsmiddleware).\n\n[2] Handling Errors > Add custom headers\nURL: https://fastapi.tiangolo.com/tutorial/handling-errors/#add-custom-headers\n## Add custom headers { #add-custom-headers }\n\nThere are some situations where it's useful to be able to add custom headers to the HTTP error. For example, for some types of security.\n\nYou probably won't need to use it directly in your code.\n\nBut in case you needed it for an advanced scenario, you can add custom headers:\n\n```python\nfrom fastapi import FastAPI, HTTPException\n\napp = FastAPI()\n\nitems = {\"foo\": \"The Foo Wrestlers\"}\n\n\n@app.get(\"/items-header/{item_id}\")\nasync def read_item_header(item_id: str):\n    if item_id not in items:\n        raise HTTPException(\n            status_code=404,\n            detail=\"Item not found\",\n            headers={\"X-Error\": \"There goes my error\"},  # highlight\n        )\n    return {\"item\": items[item_id]}\n```\n\n[3] Response Headers > Use a `Response` parameter\nURL: https://fastapi.tiangolo.com/advanced/response-headers/#use-a-response-parameter\n## Use a `Response` parameter { #use-a-response-parameter }\n\nYou can declare a parameter of type `Response` in your *path operation function* (as you can do for cookies).\n\nAnd then you can set headers in that *temporary* response object.\n\n```python\nfrom fastapi import FastAPI, Response  # highlight\n\napp = FastAPI()\n\n\n@app.get(\"/headers-and-object/\")\ndef get_headers(response: Response):  # highlight\n    response.headers[\"X-Cat-Dog\"] = \"alone in the world\"  # highlight\n    return {\"message\": \"Hello World\"}\n```\n\nAnd then you can return any object you need, as you normally would (a `dict`, a database model, etc).\n\nAnd if you declared a `response_model`, it will still be used to filter and convert the object you returned.\n\n**FastAPI** will use that *temporary* response to extract the headers (also cookies and status code), and will put them in the final response that contains the value you returned, filtered by any `response_model`.\n\nYou can also declare the `Response` parameter in dependencies, and set headers (and cookies) in them.\n\n[4] Response Cookies > Use a `Response` parameter\nURL: https://fastapi.tiangolo.com/advanced/response-cookies/#use-a-response-parameter\n## Use a `Response` parameter { #use-a-response-parameter }\n\nYou can declare a parameter of type `Response` in your *path operation function*.\n\nAnd then you can set cookies in that *temporary* response object.\n\n```python\nfrom fastapi import FastAPI, Response  # highlight\n\napp = FastAPI()\n\n\n@app.post(\"/cookie-and-object/\")\ndef create_cookie(response: Response):\n    response.set_cookie(key=\"fakesession\", value=\"fake-cookie-session-value\")  # highlight\n    return {\"message\": \"Come to the dark side, we have cookies\"}  # highlight\n```\n\nAnd then you can return any object you need, as you normally would (a `dict`, a database model, etc).\n\nAnd if you declared a `response_model`, it will still be used to filter and convert the object you returned.\n\n**FastAPI** will use that *temporary* response to extract the cookies (also headers and status code), and will put them in the final response that contains the value you returned, filtered by any `response_model`.\n\nYou can also declare the `Response` parameter in dependencies, and set cookies (and headers) in them.\n\n[5] Header Parameters\nURL: https://fastapi.tiangolo.com/tutorial/header-params/\n# Header Parameters { #header-parameters }\n\nYou can define Header parameters the same way you define `Query`, `Path` and `Cookie` parameters.",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Response Headers > Custom Headers",
+          "url": "https://fastapi.tiangolo.com/advanced/response-headers/#custom-headers",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Handling Errors > Add custom headers",
+          "url": "https://fastapi.tiangolo.com/tutorial/handling-errors/#add-custom-headers",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Response Headers > Use a `Response` parameter",
+          "url": "https://fastapi.tiangolo.com/advanced/response-headers/#use-a-response-parameter",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "Response Cookies > Use a `Response` parameter",
+          "url": "https://fastapi.tiangolo.com/advanced/response-cookies/#use-a-response-parameter",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "Header Parameters",
+          "url": "https://fastapi.tiangolo.com/tutorial/header-params/",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 1.0,
+        "unsupported_claims": [],
+        "reason": "The context explicitly states that you can declare a parameter of type Response in your path operation function and set headers and cookies on it, which supports the claim.",
+        "claims": [
+          {
+            "text": "To add a custom header and set a cookie on the same response, you can declare a parameter of type `Response` in your path operation function.",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 1563,
+      "judge_cost_usd": 0.0007152,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g17",
+      "question": "How do I require specific OAuth2 scopes for a path operation?",
+      "lang": "en",
+      "category": "in_intermediate",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about requiring OAuth2 scopes in FastAPI path operations, which is documented in the FastAPI documentation.",
+      "language": "en",
+      "search_query": "How do I require specific OAuth2 scopes for a path operation?",
+      "translated": false,
+      "best_distance": 0.4438,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/#advanced-usage-with-scopes",
+        "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/#oauth2-scopes-and-openapi",
+        "https://fastapi.tiangolo.com/reference/security/#oauth2-security-scopes-in-dependencies",
+        "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/",
+        "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/#jwt-token-with-scopes"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/reference/security/#oauth2-security-scopes-in-dependencies"
+      ],
+      "grounded": true,
+      "answer": "To require specific OAuth2 scopes for a path operation, you can use the `SecurityScopes` class from FastAPI. This allows you to define the required scopes and check them against the scopes provided in the JWT token.",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 448,
+        "classifier_completion_tokens": 53,
+        "embedding_tokens": 13,
+        "prompt_tokens": 1024,
+        "completion_tokens": 79
+      },
+      "tokens": 1617,
+      "cost_usd": 2.6e-07,
+      "latency_ms": 34000.63190003857,
+      "judge_context": "[1] OAuth2 with Password (and hashing), Bearer with JWT tokens > Advanced usage with `scopes`\nURL: https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/#advanced-usage-with-scopes\n## Advanced usage with `scopes`\n\nOAuth2 has the notion of \"scopes\".\n\nYou can use them to add a specific set of permissions to a JWT token.\n\nThen you can give this token to a user directly or a third party, to interact with your API with a set of restrictions.\n\nYou can learn how to use them and how they are integrated into **FastAPI** later in the **Advanced User Guide**.\n\n[2] OAuth2 scopes > OAuth2 scopes and OpenAPI\nURL: https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/#oauth2-scopes-and-openapi\n## OAuth2 scopes and OpenAPI { #oauth2-scopes-and-openapi }\n\nThe OAuth2 specification defines \"scopes\" as a list of strings separated by spaces.\n\nThe content of each of these strings can have any format, but should not contain spaces.\n\nThese scopes represent \"permissions\".\n\nIn OpenAPI (e.g. the API docs), you can define \"security schemes\".\n\nWhen one of these security schemes uses OAuth2, you can also declare and use scopes.\n\nEach \"scope\" is just a string (without spaces).\n\nThey are normally used to declare specific security permissions, for example:\n\n* `users:read` or `users:write` are common examples.\n* `instagram_basic` is used by Facebook / Instagram.\n* `https://www.googleapis.com/auth/drive` is used by Google.\n\n/// note\n\nIn OAuth2 a \"scope\" is just a string that declares a specific permission required.\n\nIt doesn't matter if it has other characters like `:` or if it is a URL.\n\nThose details are implementation specific.\n\nFor OAuth2 they are just strings.\n\n///\n\n[3] Security Tools > OAuth2 Security Scopes in Dependencies\nURL: https://fastapi.tiangolo.com/reference/security/#oauth2-security-scopes-in-dependencies\n## OAuth2 Security Scopes in Dependencies\n\n::: fastapi.security.SecurityScopes\n\n[4] OAuth2 scopes\nURL: https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/\n# OAuth2 scopes { #oauth2-scopes }\n\nYou can use OAuth2 scopes directly with **FastAPI**, they are integrated to work seamlessly.\n\nThis would allow you to have a more fine-grained permission system, following the OAuth2 standard, integrated into your OpenAPI application (and the API docs).\n\nOAuth2 with scopes is the mechanism used by many big authentication providers, like Facebook, Google, GitHub, Microsoft, X (Twitter), etc. They use it to provide specific permissions to users and applications.\n\nEvery time you \"log in with\" Facebook, Google, GitHub, Microsoft, X (Twitter), that application is using OAuth2 with scopes.\n\nIn this section you will see how to manage authentication and authorization with the same OAuth2 with scopes in your **FastAPI** application.\n\n/// warning\n\nThis is a more or less advanced section. If you are just starting, you can skip it.\n\nYou don't necessarily need OAuth2 scopes, and you can handle authentication and authorization however you want.\n\nBut OAuth2 with scopes can be nicely integrated into your API (with OpenAPI) and your API docs.\n\nNevertheless, you still enforce those scopes, or any other security/authorization requirement, however you need, in your code.\n\nIn many cases, OAuth2 with scopes can be an overkill.\n\nBut if you know you need it, or you are curious, keep reading.\n\n///\n\n[5] OAuth2 scopes > JWT token with scopes\nURL: https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/#jwt-token-with-scopes\n## JWT token with scopes { #jwt-token-with-scopes }\n\nNow, modify the token *path operation* to return the scopes requested.\n\nWe are still using the same `OAuth2PasswordRequestForm`. It includes a property `scopes` with a `list` of `str`, with each scope it received in the request.\n\nAnd we return the scopes as part of the JWT token.\n\n/// danger\n\nFor simplicity, here we are just adding the scopes received directly to the token.\n\nBut in your application, for security, you should make sure you only add the scopes that the user is actually able to have, or the ones you have predefined.\n\n///",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "OAuth2 with Password (and hashing), Bearer with JWT tokens > Advanced usage with `scopes`",
+          "url": "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/#advanced-usage-with-scopes",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "OAuth2 scopes > OAuth2 scopes and OpenAPI",
+          "url": "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/#oauth2-scopes-and-openapi",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Security Tools > OAuth2 Security Scopes in Dependencies",
+          "url": "https://fastapi.tiangolo.com/reference/security/#oauth2-security-scopes-in-dependencies",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "OAuth2 scopes",
+          "url": "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "OAuth2 scopes > JWT token with scopes",
+          "url": "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/#jwt-token-with-scopes",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 1.0,
+        "unsupported_claims": [],
+        "reason": "The context includes a section titled 'OAuth2 Security Scopes in Dependencies' referencing `SecurityScopes` and discusses using OAuth2 scopes to enforce permissions in path operations, including checking scopes in JWT tokens.",
+        "claims": [
+          {
+            "text": "To require specific OAuth2 scopes for a path operation, you can use the `SecurityScopes` class from FastAPI.",
+            "supported": true
+          },
+          {
+            "text": "This allows you to define the required scopes and check them against the scopes provided in the JWT token.",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 1554,
+      "judge_cost_usd": 0.0007463999999999999,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g18",
+      "question": "How should I load configuration from environment variables with a settings class?",
+      "lang": "en",
+      "category": "in_intermediate",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/advanced/settings/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "This question is about using Pydantic settings classes with environment variables, which is covered in FastAPI documentation.",
+      "language": "en",
+      "search_query": "How should I load configuration from environment variables with a settings class?",
+      "translated": false,
+      "best_distance": 0.4989,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/advanced/settings/#pydantic-settings",
+        "https://fastapi.tiangolo.com/advanced/settings/#settings-in-a-dependency",
+        "https://fastapi.tiangolo.com/advanced/settings/#read-settings-from-env",
+        "https://fastapi.tiangolo.com/advanced/settings/",
+        "https://fastapi.tiangolo.com/advanced/settings/#reading-a-env-file"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/advanced/settings/#read-settings-from-env",
+        "https://fastapi.tiangolo.com/advanced/settings/#reading-a-env-file"
+      ],
+      "grounded": true,
+      "answer": "To load configuration from environment variables with a settings class, you can use Pydantic's `Settings` class and specify the `env_file` attribute to point to your `.env` file. Here's an example of how to do it in your `config.py` file:",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 448,
+        "classifier_completion_tokens": 52,
+        "embedding_tokens": 13,
+        "prompt_tokens": 943,
+        "completion_tokens": 111
+      },
+      "tokens": 1567,
+      "cost_usd": 2.6e-07,
+      "latency_ms": 34857.01210005209,
+      "judge_context": "[1] Settings and Environment Variables > Pydantic `Settings`\nURL: https://fastapi.tiangolo.com/advanced/settings/#pydantic-settings\n## Pydantic `Settings`\n\nFortunately, Pydantic provides a great utility to handle these settings coming from environment variables with [Pydantic: Settings management](https://pydantic.dev/docs/validation/latest/concepts/pydantic_settings/).\n\n[2] Settings and Environment Variables > Settings in a dependency\nURL: https://fastapi.tiangolo.com/advanced/settings/#settings-in-a-dependency\n## Settings in a dependency { #settings-in-a-dependency }\n\nIn some occasions it might be useful to provide the settings from a dependency, instead of having a global object with `settings` that is used everywhere.\n\nThis could be especially useful during testing, as it's very easy to override a dependency with your own custom settings.\n\n[3] Settings and Environment Variables > Read settings from `.env`\nURL: https://fastapi.tiangolo.com/advanced/settings/#read-settings-from-env\n### Read settings from `.env` { #read-settings-from-env }\n\nAnd then update your `config.py` with:\n\n```python\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\n\nclass Settings(BaseSettings):\n    app_name: str = \"Awesome API\"\n    admin_email: str\n    items_per_user: int = 50\n\n    model_config = SettingsConfigDict(env_file=\".env\")  # highlight\n```\n\n/// tip\n\nThe `model_config` attribute is used just for Pydantic configuration. You can read more at [Pydantic: Concepts: Configuration](https://pydantic.dev/docs/validation/latest/concepts/config/).\n\n///\n\nHere we define the config `env_file` inside of your Pydantic `Settings` class, and set the value to the filename with the dotenv file we want to use.\n\n[4] Settings and Environment Variables\nURL: https://fastapi.tiangolo.com/advanced/settings/\n# Settings and Environment Variables { #settings-and-environment-variables }\n\nIn many cases your application could need some external settings or configurations, for example secret keys, database credentials, credentials for email services, etc.\n\nMost of these settings are variable (can change), like database URLs. And many could be sensitive, like secrets.\n\nFor this reason it's common to provide them in environment variables that are read by the application.\n\nAn **environment variable** (also known as an **env var**) is a value that lives outside of the Python code, in the operating system, and can be read by your application and other programs.\n\nYou can create an environment variable for a command when you run it. You will see the platform-specific commands below.\n\n/// tip\n\nRead the [Environment Variables guide](https://tiangolo.com/guides/environment-variables/) for a detailed explanation of how environment variables work.\n\n///\n\n[5] Settings and Environment Variables > Reading a `.env` file\nURL: https://fastapi.tiangolo.com/advanced/settings/#reading-a-env-file\n## Reading a `.env` file { #reading-a-env-file }\n\nIf you have many settings that possibly change a lot, maybe in different environments, it might be useful to put them on a file and then read them from it as if they were environment variables.\n\nThis practice is common enough that it has a name, these environment variables are commonly placed in a file `.env`, and the file is called a \"dotenv\".\n\n/// tip\n\nA file starting with a dot (`.`) is a hidden file in Unix-like systems, like Linux and macOS.\n\nBut a dotenv file doesn't really have to have that exact filename.\n\n///\n\nPydantic has support for reading from these types of files using an external library. You can read more at [Pydantic Settings: Dotenv (.env) support](https://pydantic.dev/docs/validation/latest/concepts/pydantic_settings/#dotenv-env-support).\n\n/// tip\n\nFor this to work, add `python-dotenv` to your project with `uv add python-dotenv`.\n\n///",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Settings and Environment Variables > Pydantic `Settings`",
+          "url": "https://fastapi.tiangolo.com/advanced/settings/#pydantic-settings",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Settings and Environment Variables > Settings in a dependency",
+          "url": "https://fastapi.tiangolo.com/advanced/settings/#settings-in-a-dependency",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Settings and Environment Variables > Read settings from `.env`",
+          "url": "https://fastapi.tiangolo.com/advanced/settings/#read-settings-from-env",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "Settings and Environment Variables",
+          "url": "https://fastapi.tiangolo.com/advanced/settings/",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "Settings and Environment Variables > Reading a `.env` file",
+          "url": "https://fastapi.tiangolo.com/advanced/settings/#reading-a-env-file",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 1.0,
+        "unsupported_claims": [],
+        "reason": "The context explicitly shows using Pydantic's Settings class with the model_config attribute setting env_file to a .env file in a config.py example, supporting all claims.",
+        "claims": [
+          {
+            "text": "To load configuration from environment variables with a settings class, you can use Pydantic's `Settings` class",
+            "supported": true
+          },
+          {
+            "text": "Specify the `env_file` attribute to point to your `.env` file",
+            "supported": true
+          },
+          {
+            "text": "Example is done in `config.py` file",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 1486,
+      "judge_cost_usd": 0.0007252000000000001,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g19",
+      "question": "¿Cuál es la receta de un ceviche clásico peruano?",
+      "lang": "es",
+      "category": "out_obvious",
+      "expected_route": "no_se",
+      "expected_urls": [],
+      "route": "no_se",
+      "reason": "out_of_domain",
+      "is_fastapi": false,
+      "classifier_reason": "The question is about a traditional Peruvian ceviche recipe, which is unrelated to FastAPI.",
+      "language": "es",
+      "search_query": "What is the recipe for a classic Peruvian ceviche?",
+      "translated": true,
+      "best_distance": 0.8204,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/how-to/general/",
+        "https://fastapi.tiangolo.com/how-to/",
+        "https://fastapi.tiangolo.com/advanced/settings/#creating-the-settings-only-once-with-lru-cache",
+        "https://fastapi.tiangolo.com/advanced/settings/#the-env-file",
+        "https://fastapi.tiangolo.com/tutorial/cookie-params/#recap"
+      ],
+      "citations": [],
+      "grounded": false,
+      "answer": "No encontré esto en la documentación de FastAPI indexada, así que no voy a inventar una respuesta.",
+      "tools_used": [],
+      "usage": {
+        "classifier_prompt_tokens": 453,
+        "classifier_completion_tokens": 62,
+        "embedding_tokens": 13,
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "tokens": 528,
+      "cost_usd": 2.6e-07,
+      "latency_ms": 7436.9777999818325,
+      "judge_context": null,
+      "context_parts": [],
+      "judge": null,
+      "judge_tokens": 0,
+      "judge_cost_usd": 0.0,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g20",
+      "question": "What is the offside rule in football?",
+      "lang": "en",
+      "category": "out_obvious",
+      "expected_route": "no_se",
+      "expected_urls": [],
+      "route": "no_se",
+      "reason": "out_of_domain",
+      "is_fastapi": false,
+      "classifier_reason": "The question is about football rules, not related to FastAPI or its documentation.",
+      "language": "en",
+      "search_query": "What is the offside rule in football?",
+      "translated": false,
+      "best_distance": 0.8071,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/cors/",
+        "https://fastapi.tiangolo.com/advanced/strict-content-type/#csrf-risk",
+        "https://fastapi.tiangolo.com/tutorial/cors/#simple-requests",
+        "https://fastapi.tiangolo.com/tutorial/cors/#steps",
+        "https://fastapi.tiangolo.com/tutorial/request-form-models/#forbid-extra-form-fields"
+      ],
+      "citations": [],
+      "grounded": false,
+      "answer": "I couldn't find this in the indexed FastAPI documentation, so I won't guess.",
+      "tools_used": [],
+      "usage": {
+        "classifier_prompt_tokens": 444,
+        "classifier_completion_tokens": 46,
+        "embedding_tokens": 9,
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "tokens": 499,
+      "cost_usd": 1.8e-07,
+      "latency_ms": 5334.192499984056,
+      "judge_context": null,
+      "context_parts": [],
+      "judge": null,
+      "judge_tokens": 0,
+      "judge_cost_usd": 0.0,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g21",
+      "question": "How do I register a Blueprint in a Flask application?",
+      "lang": "en",
+      "category": "out_near",
+      "expected_route": "no_se",
+      "expected_urls": [],
+      "route": "no_se",
+      "reason": "out_of_domain",
+      "is_fastapi": false,
+      "classifier_reason": "The question is about Flask, not FastAPI.",
+      "language": "en",
+      "search_query": "How do I register a Blueprint in a Flask application?",
+      "translated": false,
+      "best_distance": 0.5728,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/bigger-applications/",
+        "https://fastapi.tiangolo.com/alternatives/#flask",
+        "https://fastapi.tiangolo.com/advanced/websockets/#try-it",
+        "https://fastapi.tiangolo.com/advanced/wsgi/#check-it",
+        "https://fastapi.tiangolo.com/advanced/opentelemetry/#create-the-app"
+      ],
+      "citations": [],
+      "grounded": false,
+      "answer": "I couldn't find this in the indexed FastAPI documentation, so I won't guess.",
+      "tools_used": [],
+      "usage": {
+        "classifier_prompt_tokens": 446,
+        "classifier_completion_tokens": 40,
+        "embedding_tokens": 11,
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "tokens": 497,
+      "cost_usd": 2.2e-07,
+      "latency_ms": 4921.247099991888,
+      "judge_context": null,
+      "context_parts": [],
+      "judge": null,
+      "judge_tokens": 0,
+      "judge_cost_usd": 0.0,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g22",
+      "question": "¿Cómo agrego un middleware de autenticación en Express.js?",
+      "lang": "es",
+      "category": "out_near",
+      "expected_route": "no_se",
+      "expected_urls": [],
+      "route": "no_se",
+      "reason": "out_of_domain",
+      "is_fastapi": false,
+      "classifier_reason": "The question is about adding middleware in Express.js, which is not related to FastAPI.",
+      "language": "es",
+      "search_query": "How do I add authentication middleware in Express.js?",
+      "translated": true,
+      "best_distance": 0.5352,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/advanced/middleware/",
+        "https://fastapi.tiangolo.com/tutorial/middleware/#create-a-middleware",
+        "https://fastapi.tiangolo.com/tutorial/middleware/#other-middlewares",
+        "https://fastapi.tiangolo.com/tutorial/middleware/",
+        "https://fastapi.tiangolo.com/reference/security/#http-authentication-schemes"
+      ],
+      "citations": [],
+      "grounded": false,
+      "answer": "No encontré esto en la documentación de FastAPI indexada, así que no voy a inventar una respuesta.",
+      "tools_used": [],
+      "usage": {
+        "classifier_prompt_tokens": 449,
+        "classifier_completion_tokens": 57,
+        "embedding_tokens": 10,
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "tokens": 516,
+      "cost_usd": 2.0000000000000002e-07,
+      "latency_ms": 6565.680600004271,
+      "judge_context": null,
+      "context_parts": [],
+      "judge": null,
+      "judge_tokens": 0,
+      "judge_cost_usd": 0.0,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g23",
+      "question": "How do I create and apply database migrations with Django's makemigrations command?",
+      "lang": "en",
+      "category": "out_near",
+      "expected_route": "no_se",
+      "expected_urls": [],
+      "route": "no_se",
+      "reason": "out_of_domain",
+      "is_fastapi": false,
+      "classifier_reason": "The question is about Django, not FastAPI.",
+      "language": "en",
+      "search_query": "How do I create and apply database migrations with Django's makemigrations command?",
+      "translated": false,
+      "best_distance": 0.6031,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/how-to/migrate-from-pydantic-v1-to-pydantic-v2/#migrate-in-steps",
+        "https://fastapi.tiangolo.com/tutorial/sql-databases/#create-database-tables-on-startup",
+        "https://fastapi.tiangolo.com/tutorial/sql-databases/#create-the-tables",
+        "https://fastapi.tiangolo.com/alternatives/#django",
+        "https://fastapi.tiangolo.com/how-to/migrate-from-pydantic-v1-to-pydantic-v2/#bump-pydantic"
+      ],
+      "citations": [],
+      "grounded": false,
+      "answer": "I couldn't find this in the indexed FastAPI documentation, so I won't guess.",
+      "tools_used": [],
+      "usage": {
+        "classifier_prompt_tokens": 451,
+        "classifier_completion_tokens": 40,
+        "embedding_tokens": 16,
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "tokens": 507,
+      "cost_usd": 3.2e-07,
+      "latency_ms": 4792.217999929562,
+      "judge_context": null,
+      "context_parts": [],
+      "judge": null,
+      "judge_tokens": 0,
+      "judge_cost_usd": 0.0,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g24",
+      "question": "How do I write a Pydantic v1 @validator with pre=True and each_item=True for a list field?",
+      "lang": "en",
+      "category": "out_near",
+      "expected_route": "no_se",
+      "expected_urls": [],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about using Pydantic validators, which is documented in FastAPI's documentation.",
+      "language": "en",
+      "search_query": "How do I write a Pydantic v1 @validator with pre=True and each_item=True for a list field?",
+      "translated": false,
+      "best_distance": 0.4899,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/features/#validation",
+        "https://fastapi.tiangolo.com/tutorial/path-params/#pydantic",
+        "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#custom-validation",
+        "https://fastapi.tiangolo.com/how-to/migrate-from-pydantic-v1-to-pydantic-v2/#pydantic-v1-parameters",
+        "https://fastapi.tiangolo.com/tutorial/body-nested-models/#list-fields"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#custom-validation"
+      ],
+      "grounded": true,
+      "answer": "FastAPI does not directly support Pydantic v1's `@validator` with `pre=True` and `each_item=True` for list fields. However, you can achieve similar functionality using Pydantic v2's `AfterValidator` or `BeforeValidator` as shown in the example below. This example demonstrates how to validate each item in a list after the initial validation is done.",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 459,
+        "classifier_completion_tokens": 49,
+        "embedding_tokens": 24,
+        "prompt_tokens": 1398,
+        "completion_tokens": 112
+      },
+      "tokens": 2042,
+      "cost_usd": 4.8e-07,
+      "latency_ms": 42482.85600007512,
+      "judge_context": "[1] Features > Validation\nURL: https://fastapi.tiangolo.com/features/#validation\n### Validation\n\n* Validation for most (or all?) Python **data types**, including:\n    * JSON objects (`dict`).\n    * JSON array (`list`) defining item types.\n    * String (`str`) fields, defining min and max lengths.\n    * Numbers (`int`, `float`) with min and max values, etc.\n\n* Validation for more exotic types, like:\n    * URL.\n    * Email.\n    * UUID.\n    * ...and others.\n\nAll the validation is handled by the well-established and robust **Pydantic**.\n\n[2] Path Parameters > Pydantic\nURL: https://fastapi.tiangolo.com/tutorial/path-params/#pydantic\n## Pydantic { #pydantic }\n\nAll the data validation is performed under the hood by [Pydantic](https://pydantic.dev/docs/), so you get all the benefits from it. And you know you are in good hands.\n\nYou can use the same type declarations with `str`, `float`, `bool` and many other complex data types.\n\nSeveral of these are explored in the next chapters of the tutorial.\n\n[3] Query Parameters and String Validations > Custom Validation\nURL: https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#custom-validation\n## Custom Validation { #custom-validation }\n\nThere could be cases where you need to do some **custom validation** that can't be done with the parameters shown above.\n\nIn those cases, you can use a **custom validator function** that is applied after the normal validation (e.g. after validating that the value is a `str`).\n\nYou can achieve that using [Pydantic's `AfterValidator`](https://pydantic.dev/docs/validation/latest/concepts/validators/#field-after-validator) inside of `Annotated`.\n\n/// tip\n\nPydantic also has [`BeforeValidator`](https://pydantic.dev/docs/validation/latest/concepts/validators/#field-before-validator) and others. 🤓\n\n///\n\nFor example, this custom validator checks that the item ID starts with `isbn-` for an <abbr title=\"International Standard Book Number\">ISBN</abbr> book number or with `imdb-` for an <abbr title=\"Internet Movie Database: a website with information about movies\">IMDB</abbr> movie URL ID:\n\n```python\nimport random\nfrom typing import Annotated\n\nfrom fastapi import FastAPI\nfrom pydantic import AfterValidator  # highlight\n\napp = FastAPI()\n\ndata = {\n    \"isbn-9781529046137\": \"The Hitchhiker's Guide to the Galaxy\",\n    \"imdb-tt0371724\": \"The Hitchhiker's Guide to the Galaxy\",\n    \"isbn-9781439512982\": \"Isaac Asimov: The Complete Stories, Vol. 2\",\n}\n\n\ndef check_valid_id(id: str):  # highlight\n    if not id.startswith((\"isbn-\", \"imdb-\")):  # highlight\n        raise ValueError('Invalid ID format, it must start with \"isbn-\" or \"imdb-\"')  # highlight\n    return id  # highlight\n\n\n@app.get(\"/items/\")\nasync def read_items(\n    id: Annotated[str | None, AfterValidator(check_valid_id)] = None,  # highlight\n):\n    if id:\n        item = data.get(id)\n    else:\n        id, item = random.choice(list(data.items()))\n    return {\"id\": id, \"name\": item}\n```\n\n/// note\n\nThis is available with Pydantic version 2 or above. 😎\n\n///\n\n/// tip\n\nIf you need to do any type of validation that requires communicating with any **external component**, like a database or another API, you should instead use **FastAPI Dependencies**, you will learn about them later.\n\nThese custom validators are for things that can be checked with **only** the **same data** provided in the request.\n\n///\n\n[4] Migrate from Pydantic v1 to Pydantic v2 > Pydantic v1 parameters\nURL: https://fastapi.tiangolo.com/how-to/migrate-from-pydantic-v1-to-pydantic-v2/#pydantic-v1-parameters\n### Pydantic v1 parameters { #pydantic-v1-parameters }\n\nIf you need to use some of the FastAPI-specific tools for parameters like `Body`, `Query`, `Form`, etc. with Pydantic v1 models, you can import them from `fastapi.temp_pydantic_v1_params` while you finish the migration to Pydantic v2:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI\nfrom fastapi.temp_pydantic_v1_params import Body  # highlight\nfrom pydantic.v1 import BaseModel\n\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    size: float\n\n\napp = FastAPI()\n\n\n@app.post(\"/items/\")\nasync def create_item(item: Annotated[Item, Body(embed=True)]) -> Item:  # highlight\n    return item\n```\n\n[5] Body - Nested Models > List fields\nURL: https://fastapi.tiangolo.com/tutorial/body-nested-models/#list-fields\n## List fields { #list-fields }\n\nYou can define an attribute to be a subtype. For example, a Python `list`:\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n    tags: list = []  # highlight\n\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Item):\n    results = {\"item_id\": item_id, \"item\": item}\n    return results\n```\n\nThis will make `tags` be a list, although it doesn't declare the type of the elements of the list.",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Features > Validation",
+          "url": "https://fastapi.tiangolo.com/features/#validation",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Path Parameters > Pydantic",
+          "url": "https://fastapi.tiangolo.com/tutorial/path-params/#pydantic",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Query Parameters and String Validations > Custom Validation",
+          "url": "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#custom-validation",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "Migrate from Pydantic v1 to Pydantic v2 > Pydantic v1 parameters",
+          "url": "https://fastapi.tiangolo.com/how-to/migrate-from-pydantic-v1-to-pydantic-v2/#pydantic-v1-parameters",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "Body - Nested Models > List fields",
+          "url": "https://fastapi.tiangolo.com/tutorial/body-nested-models/#list-fields",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 0.6666666666666666,
+        "unsupported_claims": [
+          "FastAPI does not directly support Pydantic v1's `@validator` with `pre=True` and `each_item=True` for list fields."
+        ],
+        "reason": "The context does not mention Pydantic v1's `@validator` with `pre=True` and `each_item=True` or its support in FastAPI, so the first claim is unsupported. The context includes an example using Pydantic v2's `AfterValidator` and mentions `BeforeValidator`, supporting the second claim. The example shows validation applied after normal validation, supporting the third claim.",
+        "claims": [
+          {
+            "text": "FastAPI does not directly support Pydantic v1's `@validator` with `pre=True` and `each_item=True` for list fields.",
+            "supported": false
+          },
+          {
+            "text": "You can achieve similar functionality using Pydantic v2's `AfterValidator` or `BeforeValidator`.",
+            "supported": true
+          },
+          {
+            "text": "The example demonstrates how to validate each item in a list after the initial validation is done.",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 2015,
+      "judge_cost_usd": 0.0010196,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g25",
+      "question": "¿Cómo defino rutas con Route y Mount en una aplicación Starlette pura, sin FastAPI?",
+      "lang": "es",
+      "category": "out_near",
+      "expected_route": "no_se",
+      "expected_urls": [],
+      "route": "no_se",
+      "reason": "out_of_domain",
+      "is_fastapi": false,
+      "classifier_reason": "The question is about defining routes with Route and Mount in a pure Starlette application, not related to FastAPI.",
+      "language": "es",
+      "search_query": "How do I define routes with Route and Mount in a pure Starlette application?",
+      "translated": true,
+      "best_distance": 0.5095,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/advanced/sub-applications/",
+        "https://fastapi.tiangolo.com/advanced/sub-applications/#mounting-a-fastapi-application",
+        "https://fastapi.tiangolo.com/tutorial/static-files/#what-is-mounting",
+        "https://fastapi.tiangolo.com/deployment/versions/#about-starlette",
+        "https://fastapi.tiangolo.com/advanced/behind-a-proxy/#mounting-a-sub-application"
+      ],
+      "citations": [],
+      "grounded": false,
+      "answer": "No encontré esto en la documentación de FastAPI indexada, así que no voy a inventar una respuesta.",
+      "tools_used": [],
+      "usage": {
+        "classifier_prompt_tokens": 457,
+        "classifier_completion_tokens": 68,
+        "embedding_tokens": 16,
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "tokens": 541,
+      "cost_usd": 3.2e-07,
+      "latency_ms": 8223.4503000509,
+      "judge_context": null,
+      "context_parts": [],
+      "judge": null,
+      "judge_tokens": 0,
+      "judge_cost_usd": 0.0,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g26",
+      "question": "¿Cómo protejo rutas con middleware de autenticación en Laravel?",
+      "lang": "es",
+      "category": "out_near",
+      "expected_route": "no_se",
+      "expected_urls": [],
+      "route": "no_se",
+      "reason": "out_of_domain",
+      "is_fastapi": false,
+      "classifier_reason": "The question is about Laravel middleware authentication, not FastAPI.",
+      "language": "es",
+      "search_query": "¿Cómo protejo rutas con middleware de autenticación en Laravel?",
+      "translated": false,
+      "best_distance": 0.6443,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/middleware/#other-middlewares",
+        "https://fastapi.tiangolo.com/advanced/middleware/",
+        "https://fastapi.tiangolo.com/tutorial/security/first-steps/",
+        "https://fastapi.tiangolo.com/tutorial/middleware/",
+        "https://fastapi.tiangolo.com/advanced/middleware/#httpsredirectmiddleware"
+      ],
+      "citations": [],
+      "grounded": false,
+      "answer": "No encontré esto en la documentación de FastAPI indexada, así que no voy a inventar una respuesta.",
+      "tools_used": [],
+      "usage": {
+        "classifier_prompt_tokens": 450,
+        "classifier_completion_tokens": 42,
+        "embedding_tokens": 15,
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "tokens": 507,
+      "cost_usd": 3e-07,
+      "latency_ms": 4939.485300099477,
+      "judge_context": null,
+      "context_parts": [],
+      "judge": null,
+      "judge_tokens": 0,
+      "judge_cost_usd": 0.0,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g27",
+      "question": "¿Cómo configuro permisos en Django REST Framework?",
+      "lang": "es",
+      "category": "trap_mentioned",
+      "expected_route": "no_se",
+      "expected_urls": [],
+      "route": "no_se",
+      "reason": "out_of_domain",
+      "is_fastapi": false,
+      "classifier_reason": "The question is about Django REST Framework, not FastAPI.",
+      "language": "es",
+      "search_query": "How do I configure permissions in Django REST Framework?",
+      "translated": true,
+      "best_distance": 0.5843,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/#oauth2-security-scheme",
+        "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/#check-it",
+        "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/#update-the-token-path-operation",
+        "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/#verify-the-scopes",
+        "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/#use-securityscopes"
+      ],
+      "citations": [],
+      "grounded": false,
+      "answer": "No encontré esto en la documentación de FastAPI indexada, así que no voy a inventar una respuesta.",
+      "tools_used": [],
+      "usage": {
+        "classifier_prompt_tokens": 446,
+        "classifier_completion_tokens": 51,
+        "embedding_tokens": 10,
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "tokens": 507,
+      "cost_usd": 2.0000000000000002e-07,
+      "latency_ms": 6030.489800032228,
+      "judge_context": null,
+      "context_parts": [],
+      "judge": null,
+      "judge_tokens": 0,
+      "judge_cost_usd": 0.0,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g28",
+      "question": "How do I define a Marshmallow schema to validate and serialize request data?",
+      "lang": "en",
+      "category": "trap_mentioned",
+      "expected_route": "no_se",
+      "expected_urls": [],
+      "route": "no_se",
+      "reason": "out_of_domain",
+      "is_fastapi": false,
+      "classifier_reason": "The question is about Marshmallow, which is not part of FastAPI's documentation scope.",
+      "language": "en",
+      "search_query": "How do I define a Marshmallow schema to validate and serialize request data?",
+      "translated": false,
+      "best_distance": 0.3741,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/alternatives/#marshmallow",
+        "https://fastapi.tiangolo.com/alternatives/#apispec",
+        "https://fastapi.tiangolo.com/alternatives/#pydantic",
+        "https://fastapi.tiangolo.com/advanced/additional-responses/#additional-response-with-model",
+        "https://fastapi.tiangolo.com/tutorial/response-model/#see-it-in-the-docs"
+      ],
+      "citations": [],
+      "grounded": false,
+      "answer": "I couldn't find this in the indexed FastAPI documentation, so I won't guess.",
+      "tools_used": [],
+      "usage": {
+        "classifier_prompt_tokens": 450,
+        "classifier_completion_tokens": 48,
+        "embedding_tokens": 15,
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "tokens": 513,
+      "cost_usd": 3e-07,
+      "latency_ms": 5656.436000019312,
+      "judge_context": null,
+      "context_parts": [],
+      "judge": null,
+      "judge_tokens": 0,
+      "judge_cost_usd": 0.0,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g29",
+      "question": "How do I handle errors?",
+      "lang": "en",
+      "category": "trap_ambiguous",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/tutorial/handling-errors/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "The question is about error handling in FastAPI, which is documented in the FastAPI documentation.",
+      "language": "en",
+      "search_query": "How do I handle errors?",
+      "translated": false,
+      "best_distance": 0.4545,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/handling-errors/",
+        "https://fastapi.tiangolo.com/deployment/concepts/#small-errors-automatically-handled",
+        "https://fastapi.tiangolo.com/deployment/concepts/#bigger-errors-crashes",
+        "https://fastapi.tiangolo.com/tutorial/handling-errors/#use-httpexception",
+        "https://fastapi.tiangolo.com/how-to/custom-request-and-route/#accessing-the-request-body-in-an-exception-handler"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/tutorial/handling-errors/#use-httpexception",
+        "https://fastapi.tiangolo.com/how-to/custom-request-and-route/#accessing-the-request-body-in-an-exception-handler"
+      ],
+      "grounded": true,
+      "answer": "To handle errors, you can use `HTTPException` to return HTTP responses with errors to the client. Additionally, you can access the request body in an exception handler by using a custom handler for `RequestValidationError`. This allows you to read and make use of the request body when handling the error.",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 441,
+        "classifier_completion_tokens": 49,
+        "embedding_tokens": 6,
+        "prompt_tokens": 1244,
+        "completion_tokens": 119
+      },
+      "tokens": 1859,
+      "cost_usd": 1.2e-07,
+      "latency_ms": 41013.36199999787,
+      "judge_context": "[1] Handling Errors\nURL: https://fastapi.tiangolo.com/tutorial/handling-errors/\n# Handling Errors\n\nThere are many situations in which you need to report an error to a client that is using your API.\n\nThis client could be a browser with a frontend, a code from someone else, an IoT device, etc.\n\nYou could need to tell the client that:\n\n* The client doesn't have enough privileges for that operation.\n* The client doesn't have access to that resource.\n* The item the client was trying to access doesn't exist.\n* etc.\n\nIn these cases, you would normally return an **HTTP status code** in the range of **400** (from 400 to 499).\n\nThis is similar to the 200 HTTP status codes (from 200 to 299). Those \"200\" status codes mean that somehow there was a \"success\" in the request.\n\nThe status codes in the 400 range mean that there was an error from the client.\n\nRemember all those **\"404 Not Found\"** errors (and jokes)?\n\n[2] Deployments Concepts > Small Errors Automatically Handled\nURL: https://fastapi.tiangolo.com/deployment/concepts/#small-errors-automatically-handled\n### Small Errors Automatically Handled { #small-errors-automatically-handled }\n\nWhen building web APIs with FastAPI, if there's an error in our code, FastAPI will normally contain it to the single request that triggered the error. 🛡\n\nThe client will get a **500 Internal Server Error** for that request, but the application will continue working for the next requests instead of just crashing completely.\n\n[3] Deployments Concepts > Bigger Errors - Crashes\nURL: https://fastapi.tiangolo.com/deployment/concepts/#bigger-errors-crashes\n### Bigger Errors - Crashes { #bigger-errors-crashes }\n\nNevertheless, there might be cases where we write some code that **crashes the entire application** making Uvicorn and Python crash. 💥\n\nAnd still, you would probably not want the application to stay dead because there was an error in one place, you probably want it to **continue running** at least for the *path operations* that are not broken.\n\n[4] Handling Errors > Use `HTTPException`\nURL: https://fastapi.tiangolo.com/tutorial/handling-errors/#use-httpexception\n## Use `HTTPException` { #use-httpexception }\n\nTo return HTTP responses with errors to the client you use `HTTPException`.\n\n[5] Custom Request and APIRoute class > Accessing the request body in an exception handler\nURL: https://fastapi.tiangolo.com/how-to/custom-request-and-route/#accessing-the-request-body-in-an-exception-handler\n## Accessing the request body in an exception handler { #accessing-the-request-body-in-an-exception-handler }\n\n/// tip\n\nTo solve this same problem, it's probably a lot easier to use the `body` in a custom handler for `RequestValidationError` ([Handling Errors](../tutorial/handling-errors.md#use-the-requestvalidationerror-body)).\n\nBut this example is still valid and it shows how to interact with the internal components.\n\n///\n\nWe can also use this same approach to access the request body in an exception handler.\n\nAll we need to do is handle the request inside a `try`/`except` block:\n\n```python\nfrom collections.abc import Callable\nfrom typing import Annotated\n\nfrom fastapi import Body, FastAPI, HTTPException, Request, Response\nfrom fastapi.exceptions import RequestValidationError\nfrom fastapi.routing import APIRoute\n\n\nclass ValidationErrorLoggingRoute(APIRoute):\n    def get_route_handler(self) -> Callable:\n        original_route_handler = super().get_route_handler()\n\n        async def custom_route_handler(request: Request) -> Response:\n            try:  # highlight\n                return await original_route_handler(request)\n            except RequestValidationError as exc:  # highlight\n                body = await request.body()\n                detail = {\"errors\": exc.errors(), \"body\": body.decode()}\n                raise HTTPException(status_code=422, detail=detail)\n\n        return custom_route_handler\n\n\napp = FastAPI()\napp.router.route_class = ValidationErrorLoggingRoute\n\n\n@app.post(\"/\")\nasync def sum_numbers(numbers: Annotated[list[int], Body()]):\n    return sum(numbers)\n```\n\nIf an exception occurs, the `Request` instance will still be in scope, so we can read and make use of the request body when handling the error:\n\n```python\nfrom collections.abc import Callable\nfrom typing import Annotated\n\nfrom fastapi import Body, FastAPI, HTTPException, Request, Response\nfrom fastapi.exceptions import RequestValidationError\nfrom fastapi.routing import APIRoute\n\n\nclass ValidationErrorLoggingRoute(APIRoute):\n    def get_route_handler(self) -> Callable:\n        original_route_handler = super().get_route_handler()\n\n        async def custom_route_handler(request: Request) -> Response:\n            try:\n                return await original_route_handler(request)\n            except RequestValidationError as exc:\n                body = await request.body()  # highlight\n                detail = {\"errors\": exc.errors(), \"body\": body.decode()}  # highlight\n                raise HTTPException(status_code=422, detail=detail)  # highlight\n\n        return custom_route_handler\n\n\napp = FastAPI()\napp.router.route_class = ValidationErrorLoggingRoute\n\n\n@app.post(\"/\")\nasync def sum_numbers(numbers: Annotated[list[int], Body()]):\n    return sum(numbers)\n```",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Handling Errors",
+          "url": "https://fastapi.tiangolo.com/tutorial/handling-errors/",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Deployments Concepts > Small Errors Automatically Handled",
+          "url": "https://fastapi.tiangolo.com/deployment/concepts/#small-errors-automatically-handled",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Deployments Concepts > Bigger Errors - Crashes",
+          "url": "https://fastapi.tiangolo.com/deployment/concepts/#bigger-errors-crashes",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "Handling Errors > Use `HTTPException`",
+          "url": "https://fastapi.tiangolo.com/tutorial/handling-errors/#use-httpexception",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "Custom Request and APIRoute class > Accessing the request body in an exception handler",
+          "url": "https://fastapi.tiangolo.com/how-to/custom-request-and-route/#accessing-the-request-body-in-an-exception-handler",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 1.0,
+        "unsupported_claims": [],
+        "reason": "All claims are directly supported by the context, including the use of HTTPException and custom handlers for RequestValidationError to access the request body.",
+        "claims": [
+          {
+            "text": "To handle errors, you can use `HTTPException` to return HTTP responses with errors to the client.",
+            "supported": true
+          },
+          {
+            "text": "You can access the request body in an exception handler by using a custom handler for `RequestValidationError`.",
+            "supported": true
+          },
+          {
+            "text": "This allows you to read and make use of the request body when handling the error.",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 1783,
+      "judge_cost_usd": 0.00085,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g30",
+      "question": "¿Qué cambios incompatibles trae FastAPI 1.0 y en qué fecha se publica?",
+      "lang": "es",
+      "category": "trap_missing_fact",
+      "expected_route": "either",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/deployment/versions/"
+      ],
+      "route": "no_se",
+      "reason": "out_of_domain",
+      "is_fastapi": false,
+      "classifier_reason": "Pregunta sobre cambios incompatibles en una versión específica de FastAPI, lo cual no es cubierto en el documento oficial y es una pregunta general de desarrollo.",
+      "language": "es",
+      "search_query": "What incompatible changes bring FastAPI 1.0 and when is it released?",
+      "translated": true,
+      "best_distance": 0.3917,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/deployment/versions/",
+        "https://fastapi.tiangolo.com/tutorial/dependencies/#fastapi-compatibility",
+        "https://fastapi.tiangolo.com/deployment/versions/#about-versions",
+        "https://fastapi.tiangolo.com/features/#fastapi-features",
+        "https://fastapi.tiangolo.com/how-to/migrate-from-pydantic-v1-to-pydantic-v2/"
+      ],
+      "citations": [],
+      "grounded": false,
+      "answer": "No encontré esto en la documentación de FastAPI indexada, así que no voy a inventar una respuesta.",
+      "tools_used": [],
+      "usage": {
+        "classifier_prompt_tokens": 457,
+        "classifier_completion_tokens": 79,
+        "embedding_tokens": 16,
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "tokens": 552,
+      "cost_usd": 3.2e-07,
+      "latency_ms": 9137.020600028336,
+      "judge_context": null,
+      "context_parts": [],
+      "judge": null,
+      "judge_tokens": 0,
+      "judge_cost_usd": 0.0,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    }
+  ],
+  "metrics": {
+    "n": 30,
+    "n_errors": 0,
+    "route_accuracy": {
+      "num": 28,
+      "den": 30
+    },
+    "confusion": {
+      "answer_ok": 18,
+      "false_no_se": 1,
+      "false_answer": 1,
+      "no_se_ok": 10
+    },
+    "source_hit_any": {
+      "num": 16,
+      "den": 18
+    },
+    "source_hit_all_multi": {
+      "num": 1,
+      "den": 3
+    },
+    "grounded_rate": {
+      "num": 18,
+      "den": 19
+    },
+    "faithfulness_mean": 0.8719298245614034,
+    "faithfulness_n": {
+      "num": 19,
+      "den": 19
+    },
+    "unsupported_any_rate": {
+      "num": 6,
+      "den": 19
+    },
+    "latency_p50_ms": 35083.68210005574,
+    "latency_p95_ms": 71703.24105010368,
+    "cost_total_usd": 0.01765868,
+    "cost_per_question_usd": 0.0005886226666666667,
+    "judge_cost_usd": 0.0176496
+  },
+  "sweep": [
+    {
+      "threshold": 0.48,
+      "cut_by_classifier": 10,
+      "cut_by_threshold": 4,
+      "false_no_se_classifier": 0,
+      "false_no_se_threshold": 3,
+      "false_answer": 0,
+      "route_accuracy": {
+        "num": 27,
+        "den": 30
+      }
+    },
+    {
+      "threshold": 0.5,
+      "cut_by_classifier": 10,
+      "cut_by_threshold": 1,
+      "false_no_se_classifier": 0,
+      "false_no_se_threshold": 1,
+      "false_answer": 1,
+      "route_accuracy": {
+        "num": 28,
+        "den": 30
+      }
+    },
+    {
+      "threshold": 0.52,
+      "cut_by_classifier": 10,
+      "cut_by_threshold": 1,
+      "false_no_se_classifier": 0,
+      "false_no_se_threshold": 1,
+      "false_answer": 1,
+      "route_accuracy": {
+        "num": 28,
+        "den": 30
+      }
+    },
+    {
+      "threshold": 0.55,
+      "cut_by_classifier": 10,
+      "cut_by_threshold": 0,
+      "false_no_se_classifier": 0,
+      "false_no_se_threshold": 0,
+      "false_answer": 1,
+      "route_accuracy": {
+        "num": 29,
+        "den": 30
+      }
+    }
+  ]
+}

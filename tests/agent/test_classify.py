@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import pydantic
 import pytest
 
@@ -99,3 +101,33 @@ def test_refusal_has_no_translation():
     )
     c, _, _ = classify_question(client, "¿Cómo…?", model="m")
     assert c == Classification(is_fastapi=False, language="en", reason="nope", search_query=None)
+
+
+def test_classify_invalid_json_raises_structured_error(caplog):
+    from docs_agent.llm import StructuredOutputError
+    from tests.fakes import RaisingParseOpenAI, invalid_json_error
+
+    with pytest.raises(StructuredOutputError) as info:
+        classify_question(RaisingParseOpenAI(invalid_json_error()), "¿Cómo…?", model="llama3.2:3b")
+    assert (info.value.node, info.value.cause) == ("classify", "ValidationError")
+    assert str(info.value) == "classify:ValidationError"
+    assert any("classify" in r.getMessage() and r.levelname == "WARNING" for r in caplog.records)
+
+
+def test_length_error_is_not_wrapped():
+    import openai
+
+    from tests.fakes import RaisingParseOpenAI
+
+    exc = openai.LengthFinishReasonError(completion=SimpleNamespace(usage=None))
+    with pytest.raises(openai.LengthFinishReasonError):
+        classify_question(RaisingParseOpenAI(exc), "q", model="m")
+
+
+def test_structured_error_is_not_openai_error():
+    import openai
+
+    from docs_agent.llm import StructuredOutputError
+
+    # En /ask un ValidationError sale como 500 y un OpenAIError como 502: así se conserva (D42).
+    assert not issubclass(StructuredOutputError, openai.OpenAIError)

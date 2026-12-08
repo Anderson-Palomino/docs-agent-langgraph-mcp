@@ -87,3 +87,27 @@ class FakeOpenAI:
             choices=[SimpleNamespace(message=message)],
             usage=SimpleNamespace(prompt_tokens=100, completion_tokens=20),
         )
+
+
+class RaisingParseOpenAI:
+    """Cliente cuyo `chat.completions.parse` levanta `exc` (p. ej. JSON mal formado de un modelo local)."""
+
+    def __init__(self, exc: BaseException) -> None:
+        self.exc = exc
+        self.chat = SimpleNamespace(completions=SimpleNamespace(parse=self._parse))
+
+    def _parse(self, **_):
+        raise self.exc
+
+
+def invalid_json_error():
+    """Un `pydantic.ValidationError` real, como el que levanta el SDK al validar un JSON roto."""
+    import pydantic
+
+    from docs_agent.agent.classify import Classification
+
+    try:
+        Classification.model_validate_json("{")
+    except pydantic.ValidationError as exc:
+        return exc
+    raise AssertionError("unreachable")

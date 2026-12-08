@@ -112,7 +112,7 @@ def build_graph(deps: AgentDeps) -> CompiledStateGraph:
     async def classify(state: AgentState) -> AgentState:
         await asyncio.to_thread(deps.check_budget)
         c, prompt_tokens, completion_tokens = await asyncio.to_thread(
-            classify_question, deps.openai, state["question"], settings.chat_model
+            classify_question, deps.openai, state["question"], settings.generation_model
         )
         deps.spent["chat_tokens"] += prompt_tokens + completion_tokens
         usage = _empty_usage()
@@ -168,7 +168,7 @@ def build_graph(deps: AgentDeps) -> CompiledStateGraph:
             deps.openai,
             state["question"],
             chunks_from_results(results),
-            settings.chat_model,
+            settings.generation_model,
             section_text,
         )
         deps.spent["chat_tokens"] += result.prompt_tokens + result.completion_tokens
