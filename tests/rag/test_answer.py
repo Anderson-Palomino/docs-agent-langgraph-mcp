@@ -40,3 +40,16 @@ def test_section_text_replaces_first_fragment_and_citations_stay_against_chunks(
     fake = FakeOpenAI(parsed=LLMAnswer(answer="x", citations=["https://made.up/", CH[1].url]))
     r = answer_question(fake, "q", CH, model="m", section_text="FULL SECTION")
     assert [c.url for c in r.citations] == [CH[1].url]
+
+
+def test_answer_invalid_json_raises_structured_error(caplog):
+    import pytest
+
+    from docs_agent.llm import StructuredOutputError
+    from tests.fakes import RaisingParseOpenAI, invalid_json_error
+
+    chunk = RetrievedChunk(id=1, url="u", title="t", content="c", distance=0.1)
+    with pytest.raises(StructuredOutputError) as info:
+        answer_question(RaisingParseOpenAI(invalid_json_error()), "q", [chunk], model="llama3.2:3b")
+    assert (info.value.node, info.value.cause) == ("answer", "ValidationError")
+    assert any("answer" in r.getMessage() and r.levelname == "WARNING" for r in caplog.records)

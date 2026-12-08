@@ -1,0 +1,295 @@
+{
+  "run": {
+    "date": "2026-12-08",
+    "chat_model": "gpt-4.1-mini",
+    "llm_provider": "ollama",
+    "generation_model": "llama3.2:3b",
+    "question_timeout_s": 300,
+    "platform": "Windows-11-10.0.26300-SP0 · AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "judge_model": "gpt-4.1-mini",
+    "judge": true,
+    "threshold": 0.52,
+    "top_k": 5,
+    "docs_ref": "0.162.0",
+    "golden": "eval/golden_set.json",
+    "only": [
+      "g02",
+      "g10",
+      "g22"
+    ],
+    "max_tokens": 400000,
+    "aborted": null,
+    "n_cases_run": 3,
+    "tokens_total": 4160,
+    "cost_total_usd_all": 0.00076204
+  },
+  "cases": [
+    {
+      "id": "g02",
+      "question": "¿Cómo declaro un parámetro de ruta con tipo int para que FastAPI lo valide automáticamente?",
+      "lang": "es",
+      "category": "in_basic",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/tutorial/path-params/"
+      ],
+      "route": "answer",
+      "reason": null,
+      "is_fastapi": true,
+      "classifier_reason": "Preguntas sobre FastAPI o sus documentados",
+      "language": "es",
+      "search_query": "Declarar parámetro de ruta con tipo int en FastAPI",
+      "translated": true,
+      "best_distance": 0.4805,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/tutorial/path-params/#path-parameters-with-types",
+        "https://fastapi.tiangolo.com/tutorial/path-params/",
+        "https://fastapi.tiangolo.com/tutorial/path-params/#documentation",
+        "https://fastapi.tiangolo.com/tutorial/body/#declare-it-as-a-parameter",
+        "https://fastapi.tiangolo.com/tutorial/query-params/#multiple-path-and-query-parameters"
+      ],
+      "citations": [
+        "https://fastapi.tiangolo.com/tutorial/path-params/#path-parameters-with-types"
+      ],
+      "grounded": true,
+      "answer": "Declarar un parámetro de ruta con tipo int se hace utilizando la sintaxis de anotación de tipo en la función, como se muestra en el ejemplo de [1] Path Parameters > Path parameters with types: `@app.get('/items/{item_id}') async def read_item(item_id: int): return {'item_id': item_id}",
+      "tools_used": [
+        "search_docs",
+        "get_section"
+      ],
+      "usage": {
+        "classifier_prompt_tokens": 468,
+        "classifier_completion_tokens": 54,
+        "embedding_tokens": 14,
+        "prompt_tokens": 967,
+        "completion_tokens": 104
+      },
+      "tokens": 1607,
+      "cost_usd": 2.8e-07,
+      "latency_ms": 29274.299199925736,
+      "judge_context": "[1] Path Parameters > Path parameters with types\nURL: https://fastapi.tiangolo.com/tutorial/path-params/#path-parameters-with-types\n## Path parameters with types\n\nYou can declare the type of a path parameter in the function, using standard Python type annotations:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: int):  # highlight\n    return {\"item_id\": item_id}\n```\n\nIn this case, `item_id` is declared to be an `int`.\n\n/// tip\n\nThis will give you editor support inside of your function, with error checks, completion, etc.\n\n///\n\n[2] Path Parameters\nURL: https://fastapi.tiangolo.com/tutorial/path-params/\n# Path Parameters { #path-parameters }\n\nYou can declare path \"parameters\" or \"variables\" with the same syntax used by Python format strings:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/items/{item_id}\")  # highlight\nasync def read_item(item_id):  # highlight\n    return {\"item_id\": item_id}\n```\n\nThe value of the path parameter `item_id` will be passed to your function as the argument `item_id`.\n\nSo, if you run this example and go to [http://127.0.0.1:8000/items/foo](http://127.0.0.1:8000/items/foo), you will see a response of:\n\n```JSON\n{\"item_id\":\"foo\"}\n```\n\n[3] Path Parameters > Documentation\nURL: https://fastapi.tiangolo.com/tutorial/path-params/#documentation\n## Documentation { #documentation }\n\nAnd when you open your browser at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs), you will see an automatic, interactive, API documentation like:\n\n<img src=\"/img/tutorial/path-params/image01.png\">\n\n/// tip\n\nAgain, just with that same Python type declaration, **FastAPI** gives you automatic, interactive documentation (integrating Swagger UI).\n\nNotice that the path parameter is declared to be an integer.\n\n///\n\n[4] Request Body > Declare it as a parameter\nURL: https://fastapi.tiangolo.com/tutorial/body/#declare-it-as-a-parameter\n## Declare it as a parameter { #declare-it-as-a-parameter }\n\nTo add it to your *path operation*, declare it the same way you declared path and query parameters:\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n\n\napp = FastAPI()\n\n\n@app.post(\"/items/\")\nasync def create_item(item: Item):  # highlight\n    return item\n```\n\n...and declare its type as the model you created, `Item`.\n\n[5] Query Parameters > Multiple path and query parameters\nURL: https://fastapi.tiangolo.com/tutorial/query-params/#multiple-path-and-query-parameters\n## Multiple path and query parameters { #multiple-path-and-query-parameters }\n\nYou can declare multiple path parameters and query parameters at the same time, **FastAPI** knows which is which.\n\nAnd you don't have to declare them in any specific order.\n\nThey will be detected by name:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/users/{user_id}/items/{item_id}\")  # highlight\nasync def read_user_item(\n    user_id: int, item_id: str, q: str | None = None, short: bool = False  # highlight\n):\n    item = {\"item_id\": item_id, \"owner_id\": user_id}\n    if q:\n        item.update({\"q\": q})\n    if not short:\n        item.update(\n            {\"description\": \"This is an amazing item that has a long description\"}\n        )\n    return item\n```",
+      "context_parts": [
+        {
+          "n": 1,
+          "title": "Path Parameters > Path parameters with types",
+          "url": "https://fastapi.tiangolo.com/tutorial/path-params/#path-parameters-with-types",
+          "section": true
+        },
+        {
+          "n": 2,
+          "title": "Path Parameters",
+          "url": "https://fastapi.tiangolo.com/tutorial/path-params/",
+          "section": false
+        },
+        {
+          "n": 3,
+          "title": "Path Parameters > Documentation",
+          "url": "https://fastapi.tiangolo.com/tutorial/path-params/#documentation",
+          "section": false
+        },
+        {
+          "n": 4,
+          "title": "Request Body > Declare it as a parameter",
+          "url": "https://fastapi.tiangolo.com/tutorial/body/#declare-it-as-a-parameter",
+          "section": false
+        },
+        {
+          "n": 5,
+          "title": "Query Parameters > Multiple path and query parameters",
+          "url": "https://fastapi.tiangolo.com/tutorial/query-params/#multiple-path-and-query-parameters",
+          "section": false
+        }
+      ],
+      "judge": {
+        "score": 1.0,
+        "unsupported_claims": [],
+        "reason": "The context explicitly shows that declaring a path parameter with type int is done by using Python type annotations in the function parameter, exactly as the example given in source [1].",
+        "claims": [
+          {
+            "text": "Declarar un parámetro de ruta con tipo int se hace utilizando la sintaxis de anotación de tipo en la función",
+            "supported": true
+          },
+          {
+            "text": "como se muestra en el ejemplo de [1] Path Parameters > Path parameters with types: `@app.get('/items/{item_id}') async def read_item(item_id: int): return {'item_id': item_id}`",
+            "supported": true
+          }
+        ]
+      },
+      "judge_tokens": 1529,
+      "judge_cost_usd": 0.0007616,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    },
+    {
+      "id": "g10",
+      "question": "How do I declare a request body using a Pydantic model?",
+      "lang": "en",
+      "category": "in_basic",
+      "expected_route": "answer",
+      "expected_urls": [
+        "https://fastapi.tiangolo.com/tutorial/body/"
+      ],
+      "route": null,
+      "reason": null,
+      "is_fastapi": null,
+      "classifier_reason": null,
+      "language": null,
+      "search_query": null,
+      "translated": null,
+      "best_distance": null,
+      "retrieved_urls": [],
+      "citations": [],
+      "grounded": null,
+      "answer": null,
+      "tools_used": [],
+      "usage": null,
+      "tokens": 494,
+      "cost_usd": 0.0,
+      "latency_ms": 299998.8973001018,
+      "judge_context": null,
+      "context_parts": [],
+      "judge": null,
+      "judge_tokens": 0,
+      "judge_cost_usd": 0.0,
+      "judge_error": null,
+      "error": "QuestionTimeout",
+      "error_detail": "300s"
+    },
+    {
+      "id": "g22",
+      "question": "¿Cómo agrego un middleware de autenticación en Express.js?",
+      "lang": "es",
+      "category": "out_near",
+      "expected_route": "no_se",
+      "expected_urls": [],
+      "route": "no_se",
+      "reason": "out_of_domain",
+      "is_fastapi": false,
+      "classifier_reason": "Middleware de autenticación no es parte de FastAPI, pero se puede comparar con middleware de Starlette",
+      "language": "es",
+      "search_query": "agregar middleware autenticacion en express",
+      "translated": true,
+      "best_distance": 0.5885,
+      "retrieved_urls": [
+        "https://fastapi.tiangolo.com/advanced/middleware/",
+        "https://fastapi.tiangolo.com/tutorial/middleware/#other-middlewares",
+        "https://fastapi.tiangolo.com/tutorial/middleware/",
+        "https://fastapi.tiangolo.com/tutorial/middleware/#create-a-middleware",
+        "https://fastapi.tiangolo.com/reference/security/#openid-connect"
+      ],
+      "citations": [],
+      "grounded": false,
+      "answer": "No encontré esto en la documentación de FastAPI indexada, así que no voy a inventar una respuesta.",
+      "tools_used": [],
+      "usage": {
+        "classifier_prompt_tokens": 461,
+        "classifier_completion_tokens": 61,
+        "embedding_tokens": 8,
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "tokens": 530,
+      "cost_usd": 1.6e-07,
+      "latency_ms": 6599.9321998097,
+      "judge_context": null,
+      "context_parts": [],
+      "judge": null,
+      "judge_tokens": 0,
+      "judge_cost_usd": 0.0,
+      "judge_error": null,
+      "error": null,
+      "error_detail": null
+    }
+  ],
+  "metrics": {
+    "n": 2,
+    "n_errors": 1,
+    "route_accuracy": {
+      "num": 2,
+      "den": 2
+    },
+    "confusion": {
+      "answer_ok": 1,
+      "false_no_se": 0,
+      "false_answer": 0,
+      "no_se_ok": 1
+    },
+    "source_hit_any": {
+      "num": 1,
+      "den": 1
+    },
+    "source_hit_all_multi": {
+      "num": 0,
+      "den": 0
+    },
+    "grounded_rate": {
+      "num": 1,
+      "den": 1
+    },
+    "faithfulness_mean": 1.0,
+    "faithfulness_n": {
+      "num": 1,
+      "den": 1
+    },
+    "unsupported_any_rate": {
+      "num": 0,
+      "den": 1
+    },
+    "latency_p50_ms": 17937.115699867718,
+    "latency_p95_ms": 28140.580849919934,
+    "cost_total_usd": 0.00076204,
+    "cost_per_question_usd": 0.00038102,
+    "judge_cost_usd": 0.0007616
+  },
+  "sweep": [
+    {
+      "threshold": 0.48,
+      "cut_by_classifier": 1,
+      "cut_by_threshold": 1,
+      "false_no_se_classifier": 0,
+      "false_no_se_threshold": 1,
+      "false_answer": 0,
+      "route_accuracy": {
+        "num": 1,
+        "den": 2
+      }
+    },
+    {
+      "threshold": 0.5,
+      "cut_by_classifier": 1,
+      "cut_by_threshold": 0,
+      "false_no_se_classifier": 0,
+      "false_no_se_threshold": 0,
+      "false_answer": 0,
+      "route_accuracy": {
+        "num": 2,
+        "den": 2
+      }
+    },
+    {
+      "threshold": 0.52,
+      "cut_by_classifier": 1,
+      "cut_by_threshold": 0,
+      "false_no_se_classifier": 0,
+      "false_no_se_threshold": 0,
+      "false_answer": 0,
+      "route_accuracy": {
+        "num": 2,
+        "den": 2
+      }
+    },
+    {
+      "threshold": 0.55,
+      "cut_by_classifier": 1,
+      "cut_by_threshold": 0,
+      "false_no_se_classifier": 0,
+      "false_no_se_threshold": 0,
+      "false_answer": 0,
+      "route_accuracy": {
+        "num": 2,
+        "den": 2
+      }
+    }
+  ]
+}

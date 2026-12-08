@@ -96,8 +96,17 @@ def make_openai(wrapper: Callable[[OpenAI], OpenAI] | None = None) -> OpenAI:
     return wrapper(client) if wrapper else client
 
 
+def make_chat_client(settings, wrapper: Callable[[OpenAI], OpenAI] | None = None) -> OpenAI:
+    """Cliente del modelo que genera (D42): `make_openai` con `cloud` (por defecto), Ollama con `ollama`."""
+    if settings.llm_provider == "ollama":
+        from docs_agent.llm import make_ollama_client
+
+        return make_ollama_client(settings, wrapper)
+    return make_openai(wrapper)
+
+
 def get_openai(request: Request) -> OpenAI:
-    return make_openai(getattr(request.app.state, "openai_wrapper", None))
+    return make_chat_client(get_settings(), getattr(request.app.state, "openai_wrapper", None))
 
 
 def get_docs_tools(request: Request) -> Any:
